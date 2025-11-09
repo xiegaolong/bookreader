@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.bookreader.mapper.SysMenuMapper">
+
+
+	<select id="getMenuList" resultType="com.bookreader.entity.SysMenu">
+		select menu_id, menu_name, parent_id,sort_num from sys_menu
+		order by parent_id,sort_num
+	</select>
+</mapper>
