@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 /**
@@ -31,7 +32,7 @@ public class IndexController {
     public String index(Model model){
         //获取菜单列表
         //menuList 中不包含content属性
-        List<SysMenu> menuList = sysMenuService.getMenuList();
+        List<SysMenu> menuList = sysMenuService.getMenuTree();
 
         //设置第一个子菜单为默认选中
         Long activeId = null;
@@ -64,7 +65,7 @@ public class IndexController {
     public String view(@PathVariable Long id, Model model){
         //获取菜单列表
         //menuList 中不包含content属性
-        List<SysMenu> menuList = sysMenuService.getMenuList();
+        List<SysMenu> menuList = sysMenuService.getMenuTree();
 
         Long activeId = null;
         SysMenu activeMenu = null;
@@ -92,21 +93,47 @@ public class IndexController {
 
 
     @GetMapping("/edit/{id}.md")
-    public String edit(@PathVariable Long id,Model model){
+    public String edit(@PathVariable Long id,Model model, HttpServletRequest request){
+        Object username = request.getSession().getAttribute("username");
+        if (username == null){
+            request.getSession().setAttribute("url", "/edit/"+id+".md");
+            return "login";
+        }
         view(id,model);
         return "edit";
     }
 
     @GetMapping("/editMode/")
-    public String editMode(Model model){
+    public String editMode(Model model, HttpServletRequest request){
+        Object username = request.getSession().getAttribute("username");
+        if (username == null){
+            request.getSession().setAttribute("url", "/editMode");
+            return "login";
+        }
         index(model);
         return "edit";
     }
+
+
 
     @PostMapping("/saveOrEdit")
     @ResponseBody
     public R saveOrEdit(SysMenu menu){
         log.info("保存或修改菜单：{}", JSON.toJSONString(menu));
-        return sysMenuService.saveOrUpdate(menu) ? R.ok() : R.error();
+
+
+        return sysMenuService.writeContent(menu.getMenuId(), menu.getContent());
+    }
+
+
+    @PostMapping("/login")
+    @ResponseBody
+    public R login(String username, String password,HttpServletRequest request){
+        if ("admin".equals(username) && "xiegaolong".equals(password)){
+            request.getSession().setAttribute("username", username);
+            String url = (String) request.getSession().getAttribute("url");
+            return R.ok().put("url",url);
+        }
+        return R.error("账号或密码错误");
     }
 }

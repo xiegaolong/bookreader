@@ -32,4 +32,11 @@ public class MenuController {
         model.addAttribute("menuList", menuList);
         return "menu";
     }
+
+    @RequestMapping("/saveOrEdit")
+    @ResponseBody
+    public R saveOrEdit(@RequestBody List<SysMenu> menuList){
+        log.info("保存或修改菜单：{}", JSON.toJSONString(menuList));
+        return sysMenuService.saveOrEdit(menuList);
+    }
 }

@@ -99,7 +99,6 @@
 
             // 保存数据按钮
             $('#save-data').click(function() {
-                alert('数据已保存到本地！实际应用中这里会发送数据到服务器。');
                 // 收集表格数据
                 const tableData = [];
                 $('#editable-table tbody tr').each(function() {
@@ -111,8 +110,15 @@
                     });
                     tableData.push(rowData);
                 });
-                console.log('表格数据:', tableData);
-                alert(JSON.stringify(tableData))
+                $.ajax({
+                    url: '/menu/saveOrEdit',
+                    type: 'POST',
+                    data: JSON.stringify(tableData),        // 关键：转成 JSON 字符串
+                    contentType: 'application/json',   // 关键：声明 JSON
+                    success: function (r) {
+                        alert('保存成功')
+                    }
+                });
             });
         });
     </script>

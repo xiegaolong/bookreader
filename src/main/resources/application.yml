@@ -15,3 +15,9 @@ mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl   # 控制台打印 SQL
+
+resource:
+  savepath: D:/data/resource/
+  showpath: http://localhost:8080/resource/show/
+  menupath: D:/data/menu/
+  mdpath: D:/data/md/

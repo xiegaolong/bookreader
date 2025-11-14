@@ -36,7 +36,10 @@
                 width: "100%",
                 height: height,
                 path : "/editor/lib/",
-                markdown: $("#md").val()
+                markdown: $("#md").val(),
+                imageUpload     : true,
+                imageFormats    : ["jpg","jpeg","gif","png","bmp","webp"],
+                imageUploadURL  : "/resource/upload"
             });
 
 
@@ -126,20 +129,12 @@
             <div class="dropdown-menu" id="dropdownMenu">
                 <div class="dropdown-item" onclick="viewMode()">阅读模式</div>
                 <div class="dropdown-item" onclick="window.open('/menu/list')">菜单管理</div>
-                <div class="dropdown-item" onclick="window.open('/resource/list')">资源管理</div>
             </div>
         </div>
     </div>
 
     <!-- 左侧导航栏 -->
     <div class="sidebar">
-        <div class="menu-item" >
-            <div class="menu-header"  >
-                <span>系统管理</span>
-                <span class="arrow"></span>
-            </div>
-        </div>
-
         <div class="menu-item" th:each="menu : ${menuList}">
             <div class="menu-header"  th:classappend="${menu.active} ? 'active'">
                 <span th:text="${menu.menuName}"></span>
