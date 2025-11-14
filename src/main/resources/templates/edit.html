@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>技术文档页面</title>
+    <script src="/editor/examples/js/jquery.min.js"></script>
+
+    <link rel="stylesheet" href="/editor/css/editormd.preview.css" />
+    <link rel="stylesheet" href="/editor/examples/css/style.css">
+    <link rel="stylesheet" href="/editor/css/editormd.css">
+    <link rel="stylesheet" href="/css/bookreader.css">
+    <script src="/editor/lib/marked.min.js"></script>
+    <script src="/editor/lib/prettify.min.js"></script>
+    <script src="/editor/lib/marked.min.js"></script>
+    <script src="/editor/lib/prettify.min.js"></script>
+
+    <script src="/editor/lib/raphael.min.js"></script>
+    <script src="/editor/lib/underscore.min.js"></script>
+    <script src="/editor/lib/sequence-diagram.min.js"></script>
+    <script src="/editor/lib/flowchart.min.js"></script>
+    <script src="/editor/lib/jquery.flowchart.min.js"></script>
+    <script src="/editor/editormd.min.js"></script>
+    <script src="/js/header.js"></script>
+
+    <script>
+
+        var fullscreen = false;
+        var myEditor;
+        $(function () {
+
+            //计算高度，全屏高度 - 100px
+            var height = $(window).height() - 200;
+
+            myEditor = editormd("editor", {
+                width: "100%",
+                height: height,
+                path : "/editor/lib/",
+                markdown: $("#md").val()
+            });
+
+
+           // 保存官方原始实现
+            const rawFullscreen = editormd.toolbarHandlers.fullscreen;
+
+           // 包一层新函数
+            editormd.toolbarHandlers.fullscreen = function (cm, icon, cursor, selection) {
+                // 1. 先跑官方逻辑
+                rawFullscreen.call(this, cm, icon, cursor, selection);
+
+                // 2. 再跑自己的
+                fullscreen = !fullscreen;
+                if (fullscreen) {
+                    $(".header").hide()
+                } else {
+                    $(".header").show()
+                }
+
+            };
+
+
+            // 点击菜单头部时切换子菜单状态
+            $('.menu-header').click(function() {
+                // 获取当前菜单项
+                var $header = $(this);
+                var $submenu = $header.next('.submenu');
+
+                // 切换当前菜单的活动状态
+                $header.toggleClass('active');
+                $submenu.toggleClass('active');
+
+                // 旋转箭头
+                $header.find('.arrow').toggleClass('rotated');
+
+                // 如果当前菜单被展开，关闭其他菜单
+                if ($header.hasClass('active')) {
+                    // 关闭其他主菜单项
+                    $('.menu-header').not($header).removeClass('active');
+                    $('.submenu').not($submenu).removeClass('active');
+                    $('.menu-header').not($header).find('.arrow').removeClass('rotated');
+                }
+            });
+
+            $('.submenu-item').click(function() {
+                //清除所有的活动状态
+                $('.submenu-item').removeClass('active');
+                // 切换当前菜单的活动状态
+                $(this).addClass('active');
+
+            });
+
+
+            $('.sidebar').on('click', '.nav-item', function() {
+                var menuId = $(this).data('menu-id');
+                if (menuId) {
+                    window.location.href = '/edit/' + menuId;
+                }
+            });
+
+
+            $('.save-btn').click(function (){
+                var menuId = $('#menuId').val();
+                var content = myEditor.getMarkdown()
+                let params = {
+                    menuId: menuId,
+                    content: content
+                }
+                $.post('/saveOrEdit', params,function(){
+                    alert('保存成功')
+                })
+            });
+
+        })
+
+
+
+    </script>
+</head>
+<body>
+<div class="container">
+    <!-- 头部悬浮栏 -->
+    <div class="header">
+        <div class="header-title">Monk的知识库</div>
+        <div class="header-right">
+            <div class="settings-icon" id="settingsIcon"></div>
+            <div class="dropdown-menu" id="dropdownMenu">
+                <div class="dropdown-item" onclick="viewMode()">阅读模式</div>
+                <div class="dropdown-item" onclick="window.open('/menu/list')">菜单管理</div>
+                <div class="dropdown-item" onclick="window.open('/resource/list')">资源管理</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 左侧导航栏 -->
+    <div class="sidebar">
+        <div class="menu-item" >
+            <div class="menu-header"  >
+                <span>系统管理</span>
+                <span class="arrow"></span>
+            </div>
+        </div>
+
+        <div class="menu-item" th:each="menu : ${menuList}">
+            <div class="menu-header"  th:classappend="${menu.active} ? 'active'">
+                <span th:text="${menu.menuName}"></span>
+                <span class="arrow" th:classappend="${menu.active} ? 'rotated'"></span>
+            </div>
+            <div class="submenu" th:classappend="${menu.active} ? 'active'" >
+                <a th:href="'/edit/' + ${sItem.menuId} + '.md'" class="submenu-item" th:classappend="${sItem.active} ? 'active'" th:each="sItem : ${menu.subMenus}" th:text="${sItem.menuName}"></a>
+            </div>
+        </div>
+
+
+
+    </div>
+
+    <!-- 右侧内容区 -->
+    <div class="main-content">
+        <div class="save-btn">保存</div>
+        <input type="hidden" id="menuId" th:value="${activeId}">
+        <textarea id="md" style="display: none" th:text="${content}"></textarea>
+
+        <div id="editor"></div>
+
+    </div>
+</div>
+</body>
+
+</html>

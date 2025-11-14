@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>技术文档页面</title>
+    <script src="/editor/examples/js/jquery.min.js"></script>
+
+    <link rel="stylesheet" href="/editor/css/editormd.preview.css" />
+    <link rel="stylesheet" href="/editor/examples/css/style.css">
+    <link rel="stylesheet" href="/editor/css/editormd.css">
+    <link rel="stylesheet" href="/css/bookreader.css">
+    <script src="/editor/lib/marked.min.js"></script>
+    <script src="/editor/lib/prettify.min.js"></script>
+    <script src="/editor/lib/marked.min.js"></script>
+    <script src="/editor/lib/prettify.min.js"></script>
+
+    <script src="/editor/lib/raphael.min.js"></script>
+    <script src="/editor/lib/underscore.min.js"></script>
+    <script src="/editor/lib/sequence-diagram.min.js"></script>
+    <script src="/editor/lib/flowchart.min.js"></script>
+    <script src="/editor/lib/jquery.flowchart.min.js"></script>
+    <script src="/editor/editormd.min.js"></script>
+    <script src="/js/header.js"></script>
+
+    <script>
+
+        var testEditor;
+        $(function () {
+
+            // 点击菜单头部时切换子菜单状态
+            $('.menu-header').click(function() {
+                // 获取当前菜单项
+                var $header = $(this);
+                var $submenu = $header.next('.submenu');
+
+                // 切换当前菜单的活动状态
+                $header.toggleClass('active');
+                $submenu.toggleClass('active');
+
+                // 旋转箭头
+                $header.find('.arrow').toggleClass('rotated');
+
+                // 如果当前菜单被展开，关闭其他菜单
+                if ($header.hasClass('active')) {
+                    // 关闭其他主菜单项
+                    $('.menu-header').not($header).removeClass('active');
+                    $('.submenu').not($submenu).removeClass('active');
+                    $('.menu-header').not($header).find('.arrow').removeClass('rotated');
+                }
+            });
+
+            $('.submenu-item').click(function() {
+                //清除所有的活动状态
+                $('.submenu-item').removeClass('active');
+                // 切换当前菜单的活动状态
+                $(this).addClass('active');
+
+            });
+
+            testEditormdView = editormd.markdownToHTML("editor", {
+                markdown        : $("#md").text(),
+                //htmlDecode      : true,       // 开启 HTML 标签解析，为了安全性，默认不开启
+                htmlDecode      : "style,script,iframe",  // you can filter tags decode
+                //toc             : false,
+                tocm            : true,    // Using [TOCM]
+                //tocContainer    : "#custom-toc-container", // 自定义 ToC 容器层
+                //gfm             : false,
+                //tocDropdown     : true,
+                // markdownSourceCode : true, // 是否保留 Markdown 源码，即是否删除保存源码的 Textarea 标签
+                emoji           : true,
+                taskList        : true,
+                tex             : true,  // 默认不解析
+                flowChart       : true,  // 默认不解析
+                sequenceDiagram : true,  // 默认不解析
+            });
+
+            $('.sidebar').on('click', '.nav-item', function() {
+                var menuId = $(this).data('menu-id');
+                if (menuId) {
+                    window.location.href = '/view/' + menuId;
+                }
+            });
+
+        })
+
+    </script>
+</head>
+<body>
+<div class="container">
+    <!-- 头部悬浮栏 -->
+    <div class="header">
+        <div class="header-title">Monk的知识库</div>
+        <div class="header-right">
+            <div class="settings-icon" id="settingsIcon"></div>
+            <div class="dropdown-menu" id="dropdownMenu">
+                <div class="dropdown-item" onclick="editMode()">编辑模式</div>
+            </div>
+        </div>
+    </div>
+    <!-- 左侧导航栏 -->
+    <div class="sidebar">
+        <!-- 菜单项 1 -->
+        <div class="menu-item" th:each="menu : ${menuList}">
+            <div class="menu-header"  th:classappend="${menu.active} ? 'active'">
+                <span th:text="${menu.menuName}"></span>
+                <span class="arrow" th:classappend="${menu.active} ? 'rotated'"></span>
+            </div>
+            <div class="submenu" th:classappend="${menu.active} ? 'active'" >
+                <a th:href="'/view/' + ${sItem.menuId} + '.md'" class="submenu-item" th:classappend="${sItem.active} ? 'active'" th:each="sItem : ${menu.subMenus}" th:text="${sItem.menuName}"></a>
+            </div>
+        </div>
+
+
+    </div>
+
+    <!-- 右侧内容区 -->
+    <div class="main-content">
+        <input type="hidden" id="menuId" th:value="${activeId}">
+        <textarea id="md" style="display: none" th:text="${content}"></textarea>
+
+        <div id="editor"></div>
+
+    </div>
+</div>
+</body>
+</html>

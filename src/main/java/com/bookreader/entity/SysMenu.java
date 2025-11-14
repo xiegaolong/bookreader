@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * @author gaolong.xie
  * @date 2025/11/6
@@ -27,4 +29,7 @@ public class SysMenu {
 
     @TableField(exist = false)
     private boolean active;
+
+    @TableField(exist = false)
+    private List<SysMenu> subMenus;
 }

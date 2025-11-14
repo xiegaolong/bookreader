@@ -28,8 +28,9 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
         List<SysMenu> resultList = new ArrayList<>();
         List<SysMenu> parentList = menuList.stream().filter(s -> s.getParentId() == 0).collect(Collectors.toList());
         for (SysMenu parent : parentList) {
-            resultList.add(parent);
             List<SysMenu> childList = menuList.stream().filter(s -> s.getParentId().equals(parent.getMenuId())).collect(Collectors.toList());
+           // parent.setSubMenus(childList);
+            resultList.add(parent);
             resultList.addAll(childList);
         }
 
