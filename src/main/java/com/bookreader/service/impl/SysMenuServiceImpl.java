@@ -2,9 +2,7 @@ package com.bookreader.service.impl;
 
 import cn.hutool.core.io.FileUtil;
 import com.alibaba.fastjson.JSON;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.bookreader.entity.SysMenu;
-import com.bookreader.mapper.SysMenuMapper;
 import com.bookreader.service.SysMenuService;
 import com.bookreader.utils.R;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,7 +19,7 @@ import java.util.stream.Collectors;
  * @description
  */
 @Service
-public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> implements SysMenuService {
+public class SysMenuServiceImpl  implements SysMenuService {
 
     @Value("${resource.menupath}")
     private String menupath;
@@ -29,9 +27,17 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
     @Value("${resource.mdpath}")
     private String mdpath;
 
+    private List<SysMenu> myList(){
+        String path = menupath + "menu.json";
+        String json = FileUtil.readUtf8String(path);
+
+        List<SysMenu> menuList = JSON.parseArray(json, SysMenu.class);
+        return menuList;
+    }
+
     @Override
     public List<SysMenu> getMenuTree() {
-        List<SysMenu> menuList = getBaseMapper().getMenuList();
+        List<SysMenu> menuList = myList();
         if (menuList == null || menuList.size() == 0) {
             return menuList;
         }
@@ -48,7 +54,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
 
     @Override
     public List<SysMenu> getMenuList() {
-        List<SysMenu> menuList = getBaseMapper().getMenuList();
+        List<SysMenu> menuList = myList();
         if (menuList == null || menuList.size() == 0) {
             return menuList;
         }
@@ -66,12 +72,20 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
 
     @Override
     public SysMenu findById(Long id) {
-        return getBaseMapper().selectById(id);
+        String path = mdpath + id + ".md";
+        if (!FileUtil.exist(path)){
+            return new SysMenu();
+        }
+        String content = FileUtil.readUtf8String(path);
+        SysMenu sysMenu = new SysMenu();
+        sysMenu.setContent(content);
+        sysMenu.setMenuId(id);
+        return sysMenu;
     }
 
     @Override
     public R saveOrEdit(List<SysMenu> menuList) {
-        saveOrUpdateBatch(menuList);
+
 
         String json = JSON.toJSONString(menuList);
         String path = menupath + "menu.json";
@@ -83,10 +97,6 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
 
     @Override
     public R writeContent(Long menuId, String content) {
-        SysMenu menu = new SysMenu();
-        menu.setMenuId(menuId);
-        menu.setContent(content);
-        updateById(menu);
 
         //写入文件
         String path = mdpath + menuId + ".md";

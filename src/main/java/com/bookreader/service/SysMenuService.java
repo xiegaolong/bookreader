@@ -1,6 +1,5 @@
 package com.bookreader.service;
 
-import com.baomidou.mybatisplus.extension.service.IService;
 import com.bookreader.entity.SysMenu;
 import com.bookreader.utils.R;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -12,7 +11,7 @@ import java.util.List;
  * @date 2025/11/9
  * @description
  */
-public interface SysMenuService  extends IService<SysMenu> {
+public interface SysMenuService {
 
     List<SysMenu> getMenuTree();
     /**

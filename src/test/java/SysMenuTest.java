@@ -2,7 +2,6 @@ import com.alibaba.fastjson.JSONObject;
 import com.bookreader.BookReaderApplication;
 import com.bookreader.entity.SysMenu;
 import com.bookreader.entity.SysUser;
-import com.bookreader.mapper.SysUserMapper;
 import com.bookreader.service.SysMenuService;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -30,7 +29,6 @@ public class SysMenuTest {
         sysMenu.setMenuName("资金分析报表");
         sysMenu.setParentId(1L);
 
-        sysMenuService.save(sysMenu);
     }
 
 }
