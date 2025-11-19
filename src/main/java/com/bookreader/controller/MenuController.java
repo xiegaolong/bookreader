@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 /**
@@ -26,7 +27,12 @@ public class MenuController {
     private SysMenuService sysMenuService;
 
     @GetMapping("/list")
-    public String editMode(Model model){
+    public String editMode(Model model, HttpServletRequest request){
+        Object username = request.getSession().getAttribute("username");
+        if (username == null){
+            request.getSession().setAttribute("url", "/menu/list");
+            return "login";
+        }
         List<SysMenu> menuList = sysMenuService.getMenuList();
 
         model.addAttribute("menuList", menuList);
@@ -35,7 +41,12 @@ public class MenuController {
 
     @RequestMapping("/saveOrEdit")
     @ResponseBody
-    public R saveOrEdit(@RequestBody List<SysMenu> menuList){
+    public R saveOrEdit(@RequestBody List<SysMenu> menuList, HttpServletRequest request){
+        Object username = request.getSession().getAttribute("username");
+        if (username == null){
+            request.getSession().setAttribute("url", "/menu/list");
+            return R.error("请先登录");
+        }
         log.info("保存或修改菜单：{}", JSON.toJSONString(menuList));
         return sysMenuService.saveOrEdit(menuList);
     }

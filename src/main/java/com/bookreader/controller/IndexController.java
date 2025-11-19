@@ -5,6 +5,7 @@ import com.bookreader.entity.SysMenu;
 import com.bookreader.service.SysMenuService;
 import com.bookreader.utils.R;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -27,9 +28,18 @@ public class IndexController {
     @Resource
     private SysMenuService sysMenuService;
 
+    @Value("${init.title}")
+    private String title;
+    @Value("${init.username}")
+    private String dbusername;
+
+    @Value("${init.password}")
+    private String dbpassword;
+
 
     @RequestMapping("/")
-    public String index(Model model){
+    public String index(Model model, HttpServletRequest request){
+        request.getSession().setAttribute("title", title);
         //获取菜单列表
         //menuList 中不包含content属性
         List<SysMenu> menuList = sysMenuService.getMenuTree();
@@ -110,7 +120,7 @@ public class IndexController {
             request.getSession().setAttribute("url", "/editMode");
             return "login";
         }
-        index(model);
+        index(model,request);
         return "edit";
     }
 
@@ -129,7 +139,7 @@ public class IndexController {
     @PostMapping("/login")
     @ResponseBody
     public R login(String username, String password,HttpServletRequest request){
-        if ("admin".equals(username) && "xiegaolong".equals(password)){
+        if (dbusername.equals(username) && dbpassword.equals(password)){
             request.getSession().setAttribute("username", username);
             String url = (String) request.getSession().getAttribute("url");
             return R.ok().put("url",url);

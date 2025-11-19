@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Monk的知识库</title>
+    <title th:text="${session.title}"></title>
     <script src="/editor/examples/js/jquery.min.js"></script>
 
     <link rel="stylesheet" href="/editor/css/editormd.preview.css" />
@@ -90,7 +90,7 @@
 <div class="container">
     <!-- 头部悬浮栏 -->
     <div class="header">
-        <div class="header-title">Monk的知识库</div>
+        <div class="header-title" th:text="${session.title}"></div>
         <div class="header-right">
             <div class="settings-icon" id="settingsIcon"></div>
             <div class="dropdown-menu" id="dropdownMenu">

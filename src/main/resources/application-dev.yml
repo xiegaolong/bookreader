@@ -1,6 +1,10 @@
 server:
   port: 9527
 
+init:
+  title: 龙哥的知识库
+  username: admin
+  password: longge
 
 resource:
   savepath: D:/data/resource/

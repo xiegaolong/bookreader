@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Monk的知识库</title>
+    <title th:text="${session.title}"></title>
     <script src="/editor/examples/js/jquery.min.js"></script>
 
 </head>
@@ -55,7 +55,7 @@
                 if (data.code === 0) {
                     window.location.href = data.url;
                 } else {
-                    showMessage(data.message, 'error');
+                    showMessage(data.msg, 'error');
                 }
             })
 
