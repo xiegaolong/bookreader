@@ -14,11 +14,11 @@ init:
 
 
 windows用户：
-在 D盘新建 bookreader/md,bookreader/menu,bookreader/resource目录
+在 D盘新建 bookreader/data/md,bookreader/data/menu,bookreader/data/resource目录
 将bookreader.jar 放在 D://bookreader目录，双击 startup.bat
 
 linux用户：
-在根目录新建 bookreader/md,bookreader/menu,bookreader/resource目录
+在根目录新建 bookreader/data/md,bookreader/data/menu,bookreader/data/resource目录
 将bookreader.jar 放在 /bookreader目录，双击 startup.sh
 
 
