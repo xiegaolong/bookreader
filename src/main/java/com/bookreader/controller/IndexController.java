@@ -78,6 +78,7 @@ public class IndexController {
 
     @GetMapping("/view/{id}.md")
     public String view(@PathVariable Long id, Model model,HttpServletRequest request){
+        request.getSession().setAttribute("title", title);
         Object username = request.getSession().getAttribute("username");
         if (username == null){
             request.getSession().setAttribute("url", "/view/"+id+".md");
@@ -114,6 +115,7 @@ public class IndexController {
 
     @GetMapping("/edit/{id}.md")
     public String edit(@PathVariable Long id,Model model, HttpServletRequest request){
+        request.getSession().setAttribute("title", title);
         Object username = request.getSession().getAttribute("username");
         if (username == null){
             request.getSession().setAttribute("url", "/edit/"+id+".md");
@@ -125,6 +127,7 @@ public class IndexController {
 
     @GetMapping("/editMode/")
     public String editMode(Model model, HttpServletRequest request){
+        request.getSession().setAttribute("title", title);
         Object username = request.getSession().getAttribute("username");
         if (username == null){
             request.getSession().setAttribute("url", "/editMode");
@@ -150,6 +153,7 @@ public class IndexController {
     @PostMapping("/login")
     @ResponseBody
     public R login(String username, String password,HttpServletRequest request){
+        request.getSession().setAttribute("title", title);
         if (dbusername.equals(username) && dbpassword.equals(password)){
             request.getSession().setAttribute("username", username);
             String url = (String) request.getSession().getAttribute("url");
