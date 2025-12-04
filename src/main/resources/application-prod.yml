@@ -1,5 +1,8 @@
 server:
   port: 9527
+  servlet:
+    session:
+      timeout: 360m
 
 init:
   title: Monk的知识库
@@ -8,6 +11,6 @@ init:
 
 resource:
   savepath: /bookreader/data/resource/
-  showpath: http://10.0.124.25:9527/resource/show/
+  showpath: /resource/show/
   menupath: /bookreader/data/menu/
   mdpath: /bookreader/data/md/

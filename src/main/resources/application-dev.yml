@@ -8,6 +8,8 @@ init:
 
 resource:
   savepath: D:/data/resource/
-  showpath: http://localhost:9527/resource/show/
+  #使用相对路径
+  showpath: /resource/show/
+  #showpath: http://localhost:9527/resource/show/
   menupath: D:/data/menu/
   mdpath: D:/data/md/
