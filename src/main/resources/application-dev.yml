@@ -2,7 +2,7 @@ server:
   port: 9527
 
 init:
-  title: 我的的知识库
+  systemName: 我的的知识库
   username: admin
   password: 123456
 

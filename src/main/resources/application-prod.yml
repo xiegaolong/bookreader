@@ -5,9 +5,9 @@ server:
       timeout: 360m
 
 init:
-  title: 我的的知识库
+  systemName: Monk的知识库
   username: admin
-  password: 123456
+  password: longge
 
 resource:
   savepath: /bookreader/data/resource/
