@@ -81,12 +81,6 @@ public class IndexController {
 
     @GetMapping("/view/{id}.md")
     public String view(@PathVariable Long id, Model model,HttpServletRequest request){
-
-        Object username = request.getSession().getAttribute("username");
-        if (username == null){
-            request.getSession().setAttribute("url", "/view/"+id+".md");
-            return "login";
-        }
         //获取菜单列表
         //menuList 中不包含content属性
         List<SysMenu> menuList = sysMenuService.getMenuTree();
