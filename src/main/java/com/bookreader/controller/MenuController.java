@@ -26,28 +26,24 @@ public class MenuController {
     @Resource
     private SysMenuService sysMenuService;
 
-    @GetMapping("/list")
-    public String editMode(Model model, HttpServletRequest request){
+    @GetMapping("/{system}")
+    public String list(@PathVariable String system,Model model, HttpServletRequest request){
         Object username = request.getSession().getAttribute("username");
         if (username == null){
-            request.getSession().setAttribute("url", "/menu/list");
+            request.getSession().setAttribute("url", "/menu/"+system);
             return "login";
         }
-        List<SysMenu> menuList = sysMenuService.getMenuList();
+        List<SysMenu> menuList = sysMenuService.getMenuList(system);
 
         model.addAttribute("menuList", menuList);
+        model.addAttribute("system", system);
         return "menu";
     }
 
     @RequestMapping("/saveOrEdit")
     @ResponseBody
-    public R saveOrEdit(@RequestBody List<SysMenu> menuList, HttpServletRequest request){
-        Object username = request.getSession().getAttribute("username");
-        if (username == null){
-            request.getSession().setAttribute("url", "/menu/list");
-            return R.error("请先登录");
-        }
+    public R saveOrEdit(String system,@RequestBody List<SysMenu> menuList, HttpServletRequest request){
         log.info("保存或修改菜单：{}", JSON.toJSONString(menuList));
-        return sysMenuService.saveOrEdit(menuList);
+        return sysMenuService.saveOrEdit(system,menuList);
     }
 }

@@ -110,8 +110,9 @@
                     });
                     tableData.push(rowData);
                 });
+                var system = $("#system").val();
                 $.ajax({
-                    url: '/menu/saveOrEdit',
+                    url: '/menu/saveOrEdit?system='+system,
                     type: 'POST',
                     data: JSON.stringify(tableData),        // 关键：转成 JSON 字符串
                     contentType: 'application/json',   // 关键：声明 JSON
@@ -160,18 +161,13 @@
 <div class="full-page">
     <!-- 头部悬浮栏 -->
     <div class="header">
-        <div class="header-title" th:text="${session.title}"></div>
+        <div class="header-title" th:text="${session.systemName}" onclick="window.location.href='/'"></div>
         <div class="header-right">
-            <div class="settings-icon" id="settingsIcon"></div>
-            <div class="dropdown-menu" id="dropdownMenu">
-                <div class="dropdown-item" onclick="viewMode()">阅读模式</div>
-                <div class="dropdown-item" onclick="window.open('/menu')">菜单管理</div>
-                <div class="dropdown-item" onclick="window.open('/resource')">资源管理</div>
-            </div>
+
         </div>
     </div>
 
-
+    <input id="system" type="hidden" th:value="${system}">
     <!-- 内容区 -->
     <div class="main-panel">
 

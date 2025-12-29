@@ -103,12 +103,14 @@
 
             $('.save-btn').click(function (){
                 var menuId = $('#menuId').val();
+                var system = $('#system').val();
                 var content = myEditor.getMarkdown()
                 let params = {
+                    system:system,
                     menuId: menuId,
                     content: content
                 }
-                $.post('/saveOrEdit', params,function(){
+                $.post('/edit/saveOrEdit', params,function(){
                     alert('保存成功')
                 })
             });
@@ -123,13 +125,13 @@
 <div class="container">
     <!-- 头部悬浮栏 -->
     <div class="header">
-        <div class="header-title" th:text="${session.systemName}"></div>
+        <div class="header-title" th:text="${session.systemName}" onclick="window.location.href='/'"></div>
         <div class="header-right">
             <div class="settings-icon" id="settingsIcon"></div>
-            <div class="dropdown-menu" id="dropdownMenu">
-                <div class="dropdown-item" onclick="viewMode()">阅读模式</div>
-                <div class="dropdown-item" onclick="window.open('/menu/list')">菜单管理</div>
-            </div>
+            <ul class="dropdown-menu" id="dropdownMenu">
+                <li><a class="dropdown-item" th:href="'/view/'+${system}+ '/' + ${activeId}">阅读模式</a></li>
+                <li><a class="dropdown-item" th:href="'/menu/'+${system}">菜单管理</a></li>
+            </ul>
         </div>
     </div>
 
@@ -141,7 +143,7 @@
                 <span class="arrow" th:classappend="${menu.active} ? 'rotated'"></span>
             </div>
             <div class="submenu" th:classappend="${menu.active} ? 'active'" >
-                <a th:href="'/edit/' + ${sItem.menuId} + '.md'" class="submenu-item" th:classappend="${sItem.active} ? 'active'" th:each="sItem : ${menu.subMenus}" th:text="${sItem.menuName}"></a>
+                <a th:href="'/edit/' + ${system} + ${sItem.menuId}" class="submenu-item" th:classappend="${sItem.active} ? 'active'" th:each="sItem : ${menu.subMenus}" th:text="${sItem.menuName}"></a>
             </div>
         </div>
 
@@ -153,6 +155,7 @@
     <div class="main-content">
         <div class="save-btn">保存</div>
         <input type="hidden" id="menuId" th:value="${activeId}">
+        <input type="hidden" id="system" th:value="${system}">
         <textarea id="md" style="display: none" th:text="${content}"></textarea>
 
         <div id="editor"></div>

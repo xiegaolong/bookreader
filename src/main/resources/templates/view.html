@@ -90,11 +90,11 @@
 <div class="container">
     <!-- 头部悬浮栏 -->
     <div class="header">
-        <div class="header-title" th:text="${session.systemName}"></div>
+        <div class="header-title" th:text="${session.systemName}" onclick="window.location.href='/'"></div>
         <div class="header-right">
             <div class="settings-icon" id="settingsIcon"></div>
             <div class="dropdown-menu" id="dropdownMenu">
-                <div class="dropdown-item" onclick="editMode()">编辑模式</div>
+                <a class="dropdown-item" th:href="'/edit/'+${system}+ '/' + ${activeId}">编辑模式</a>
             </div>
         </div>
     </div>
@@ -107,7 +107,7 @@
                 <span class="arrow" th:classappend="${menu.active} ? 'rotated'"></span>
             </div>
             <div class="submenu" th:classappend="${menu.active} ? 'active'" >
-                <a th:href="'/view/' + ${sItem.menuId} + '.md'" class="submenu-item" th:classappend="${sItem.active} ? 'active'" th:each="sItem : ${menu.subMenus}" th:text="${sItem.menuName}"></a>
+                <a th:href="'/view/'+${system} + '/' + ${sItem.menuId}" class="submenu-item" th:classappend="${sItem.active} ? 'active'" th:each="sItem : ${menu.subMenus}" th:text="${sItem.menuName}"></a>
             </div>
         </div>
 

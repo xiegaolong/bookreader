@@ -13,19 +13,19 @@ import java.util.List;
  */
 public interface SysMenuService {
 
-    List<SysMenu> getMenuTree();
+    List<SysMenu> getMenuTree(String system);
     /**
      * 获取菜单列表，去除内容信息
      * @return
      */
-    List<SysMenu> getMenuList();
+    List<SysMenu> getMenuList(String system);
 
 
-    SysMenu findById(Long id);
+    SysMenu findById(String system,Long id);
 
 
-    R saveOrEdit(List<SysMenu> menuList);
+    R saveOrEdit(String system,List<SysMenu> menuList);
 
 
-    R writeContent(Long menuId, String content);
+    R writeContent(String system,Long menuId, String content);
 }

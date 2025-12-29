@@ -19,25 +19,27 @@ import java.util.stream.Collectors;
  * @description
  */
 @Service
-public class SysMenuServiceImpl  implements SysMenuService {
+public class SysMenuServiceImpl implements SysMenuService {
 
-    @Value("${resource.menupath}")
-    private String menupath;
+    @Value("${resource.systempath}")
+    private String systempath;
 
-    @Value("${resource.mdpath}")
-    private String mdpath;
 
-    private List<SysMenu> myList(){
-        String path = menupath + "menu.json";
-        String json = FileUtil.readUtf8String(path);
+    private List<SysMenu> myList(String system) {
+        String path = systempath + system + "/menu.json";
+        if (FileUtil.exist(path)) {
+            String json = FileUtil.readUtf8String(path);
 
-        List<SysMenu> menuList = JSON.parseArray(json, SysMenu.class);
-        return menuList;
+            List<SysMenu> menuList = JSON.parseArray(json, SysMenu.class);
+            return menuList;
+        }
+        return new ArrayList<>();
+
     }
 
     @Override
-    public List<SysMenu> getMenuTree() {
-        List<SysMenu> menuList = myList();
+    public List<SysMenu> getMenuTree(String system) {
+        List<SysMenu> menuList = myList(system);
         if (menuList == null || menuList.size() == 0) {
             return menuList;
         }
@@ -53,8 +55,8 @@ public class SysMenuServiceImpl  implements SysMenuService {
     }
 
     @Override
-    public List<SysMenu> getMenuList() {
-        List<SysMenu> menuList = myList();
+    public List<SysMenu> getMenuList(String system) {
+        List<SysMenu> menuList = myList(system);
         if (menuList == null || menuList.size() == 0) {
             return menuList;
         }
@@ -62,7 +64,7 @@ public class SysMenuServiceImpl  implements SysMenuService {
         List<SysMenu> parentList = menuList.stream().filter(s -> s.getParentId() == 0).collect(Collectors.toList());
         for (SysMenu parent : parentList) {
             List<SysMenu> childList = menuList.stream().filter(s -> s.getParentId().equals(parent.getMenuId())).collect(Collectors.toList());
-           // parent.setSubMenus(childList);
+            // parent.setSubMenus(childList);
             resultList.add(parent);
             resultList.addAll(childList);
         }
@@ -71,9 +73,9 @@ public class SysMenuServiceImpl  implements SysMenuService {
     }
 
     @Override
-    public SysMenu findById(Long id) {
-        String path = mdpath + id + ".md";
-        if (!FileUtil.exist(path)){
+    public SysMenu findById(String system, Long id) {
+        String path = systempath + system + "/" + id + ".md";
+        if (!FileUtil.exist(path)) {
             return new SysMenu();
         }
         String content = FileUtil.readUtf8String(path);
@@ -84,11 +86,11 @@ public class SysMenuServiceImpl  implements SysMenuService {
     }
 
     @Override
-    public R saveOrEdit(List<SysMenu> menuList) {
+    public R saveOrEdit(String system, List<SysMenu> menuList) {
 
 
         String json = JSON.toJSONString(menuList);
-        String path = menupath + "menu.json";
+        String path = systempath + system + "/menu.json";
         FileUtil.writeUtf8String(json, path);
 
         return R.ok("保存成功");
@@ -96,10 +98,10 @@ public class SysMenuServiceImpl  implements SysMenuService {
 
 
     @Override
-    public R writeContent(Long menuId, String content) {
+    public R writeContent(String system, Long menuId, String content) {
 
         //写入文件
-        String path = mdpath + menuId + ".md";
+        String path = systempath + system + "/" + menuId + ".md";
         FileUtil.writeUtf8String(content, path);
         return R.ok("保存成功");
     }

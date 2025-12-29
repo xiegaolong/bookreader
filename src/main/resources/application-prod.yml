@@ -14,3 +14,4 @@ resource:
   showpath: /resource/show/
   menupath: /bookreader/data/menu/
   mdpath: /bookreader/data/md/
+  systempath: /bookreader/
