@@ -25,7 +25,8 @@ import java.util.List;
 @Slf4j
 public class EditController {
 
-
+    @Value("${init.systemName}")
+    private String systemName;
     @Resource
     private SysMenuService sysMenuService;
 
@@ -36,6 +37,7 @@ public class EditController {
 
     @GetMapping("/{system}/{id}")
     public String edit(@PathVariable String system,@PathVariable String id, Model model,HttpServletRequest request){
+        request.getSession().setAttribute("systemName", systemName);
         Object username = request.getSession().getAttribute("username");
         if (username == null){
             request.getSession().setAttribute("url", "/edit/"+system+"/"+id);

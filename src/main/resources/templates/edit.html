@@ -143,7 +143,7 @@
                 <span class="arrow" th:classappend="${menu.active} ? 'rotated'"></span>
             </div>
             <div class="submenu" th:classappend="${menu.active} ? 'active'" >
-                <a th:href="'/edit/' + ${system} + ${sItem.menuId}" class="submenu-item" th:classappend="${sItem.active} ? 'active'" th:each="sItem : ${menu.subMenus}" th:text="${sItem.menuName}"></a>
+                <a th:href="'/edit/' + ${system} +'/'+ ${sItem.menuId}" class="submenu-item" th:classappend="${sItem.active} ? 'active'" th:each="sItem : ${menu.subMenus}" th:text="${sItem.menuName}"></a>
             </div>
         </div>
 

@@ -2,7 +2,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>企业知识库看板</title>
+  <title th:text="${session.systemName}"></title>
   <!-- 引入 Font Awesome 图标库 -->
   <link rel="stylesheet" href="/font-awesome/css/all.min.css">
   <style>
@@ -95,7 +95,7 @@
 <!-- 顶部导航 -->
 <header>
   <div class="header-title">
-    <i class="fas fa-th-large"></i> 我的知识库
+    <i class="fas fa-th-large"></i> <span th:text="${session.systemName}"></span>
   </div>
 </header>
 
@@ -103,7 +103,7 @@
 <main>
   <div id="dashboard-view" class="dashboard-grid">
       <a th:href="'view/'+${item.path}" class="system-card"  th:each="item : ${systems}">
-        <i class="fas fa-coins system-icon" th:style="'color:' + ${item.color}"></i>
+        <i th:class="'fas  system-icon '+${item.icon}" th:style="'color:' + ${item.color}"></i>
         <div class="system-name" th:text="${item.name}"></div>
       </a>
 

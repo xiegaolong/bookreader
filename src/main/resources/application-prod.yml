@@ -10,8 +10,6 @@ init:
   password: longge
 
 resource:
-  savepath: /bookreader/data/resource/
+  savepath: /bookreader/resource/
   showpath: /resource/show/
-  menupath: /bookreader/data/menu/
-  mdpath: /bookreader/data/md/
   systempath: /bookreader/

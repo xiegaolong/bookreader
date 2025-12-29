@@ -7,10 +7,7 @@ init:
   password: 123456
 
 resource:
-  savepath: D:/data/resource/
+  savepath: D:/bookreader/resource/
   #使用相对路径
   showpath: /resource/show/
-  #showpath: http://localhost:9527/resource/show/
-  menupath: D:/bookreader/data/menu/
-  mdpath: D:/bookreader/data/md/
   systempath: D:/bookreader/
