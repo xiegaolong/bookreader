@@ -80,9 +80,8 @@ public class EditController {
 
     @PostMapping("/saveOrEdit")
     @ResponseBody
-    public R saveOrEdit(String system,String menuId,String content,HttpServletRequest request){
-        String path = systempath + system + "/"+menuId+".md";
-        FileUtil.writeUtf8String(content, path);
+    public R saveOrEdit(String system,Long menuId,String content,HttpServletRequest request){
+        sysMenuService.writeContent(system,menuId,content);
         return R.ok("文件保存成功");
     }
 

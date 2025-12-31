@@ -25,8 +25,17 @@ public class SysMenuServiceImpl implements SysMenuService {
     private String systempath;
 
 
+    private String getMenuPath(String system) {
+        return systempath + "data/"+ system + "/menu.json";
+    }
+
+    private String getMdPath(String system, Long menuId){
+        return  systempath  + "data/"+ system + "/" + menuId + ".md";
+    }
+
+
     private List<SysMenu> myList(String system) {
-        String path = systempath + system + "/menu.json";
+        String path = getMenuPath(system);
         if (FileUtil.exist(path)) {
             String json = FileUtil.readUtf8String(path);
 
@@ -74,7 +83,7 @@ public class SysMenuServiceImpl implements SysMenuService {
 
     @Override
     public SysMenu findById(String system, Long id) {
-        String path = systempath + system + "/" + id + ".md";
+        String path = getMdPath(system, id);
         if (!FileUtil.exist(path)) {
             return new SysMenu();
         }
@@ -90,7 +99,7 @@ public class SysMenuServiceImpl implements SysMenuService {
 
 
         String json = JSON.toJSONString(menuList);
-        String path = systempath + system + "/menu.json";
+        String path = getMenuPath(system);
         FileUtil.writeUtf8String(json, path);
 
         return R.ok("保存成功");
@@ -101,7 +110,7 @@ public class SysMenuServiceImpl implements SysMenuService {
     public R writeContent(String system, Long menuId, String content) {
 
         //写入文件
-        String path = systempath + system + "/" + menuId + ".md";
+        String path = getMdPath(system, menuId);
         FileUtil.writeUtf8String(content, path);
         return R.ok("保存成功");
     }

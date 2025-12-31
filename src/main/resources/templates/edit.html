@@ -144,6 +144,8 @@
             </div>
             <div class="submenu" th:classappend="${menu.active} ? 'active'" >
                 <a th:href="'/edit/' + ${system} +'/'+ ${sItem.menuId}" class="submenu-item" th:classappend="${sItem.active} ? 'active'" th:each="sItem : ${menu.subMenus}" th:text="${sItem.menuName}"></a>
+                <!-- 如果是最后一个menu-item且菜单已展开，添加空白占位div -->
+                <div th:if="${menuStat.last}"  style="height: 50px;"></div>
             </div>
         </div>
 
