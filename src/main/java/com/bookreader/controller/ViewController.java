@@ -2,6 +2,7 @@ package com.bookreader.controller;
 
 import com.bookreader.entity.SysMenu;
 import com.bookreader.service.SysMenuService;
+import com.bookreader.utils.SystemConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,10 +25,11 @@ import java.util.List;
 @RequestMapping("/view")
 @Slf4j
 public class ViewController {
-    @Value("${init.systemName}")
-    private String systemName;
+
     @Resource
     private SysMenuService sysMenuService;
+    @Resource
+    private SystemConfig systemConfig;
 
     @GetMapping("/{system}")
     public String view(@PathVariable String system, Model model, HttpServletRequest request){
@@ -48,7 +50,7 @@ public class ViewController {
 
     @GetMapping("/{system}/{id}")
     public String view(@PathVariable String system,@PathVariable String id, Model model, HttpServletRequest request){
-        request.getSession().setAttribute("systemName", systemName);
+        systemConfig.initTitle();
         //获取菜单列表
         //menuList 中不包含content属性
         List<SysMenu> menuList = sysMenuService.getMenuTree(system);

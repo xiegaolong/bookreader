@@ -1,11 +1,9 @@
 package com.bookreader.controller;
 
-import com.bookreader.entity.SysMenu;
 import com.bookreader.entity.SystemItem;
-import com.bookreader.service.SystemService;
 import com.bookreader.utils.R;
+import com.bookreader.utils.SystemConfig;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,25 +24,18 @@ import java.util.List;
 @RequestMapping("/")
 @Slf4j
 public class HomeController {
-    @Value("${init.systemName}")
-    private String systemName;
-    @Value("${init.username}")
-    private String dbusername;
-
-    @Value("${init.password}")
-    private String dbpassword;
 
     @Resource
-    private SystemService systemService;
+    private SystemConfig systemConfig;
 
 
 
     @GetMapping("/")
     public String index(Model model, HttpServletRequest request){
 
-        request.getSession().setAttribute("systemName", systemName);
+        systemConfig.initTitle();
 
-        List<SystemItem> systems = systemService.getSystems();
+        List<SystemItem> systems = systemConfig.getSystemItems();
         model.addAttribute("systems", systems);
 
         return "home";
@@ -54,7 +45,7 @@ public class HomeController {
     @PostMapping("/login")
     @ResponseBody
     public R login(String username, String password, HttpServletRequest request){
-        if (dbusername.equals(username) && dbpassword.equals(password)){
+        if (systemConfig.getConfig().get("username").equals(username) && systemConfig.getConfig().get("password").equals(password)){
             request.getSession().setAttribute("username", username);
             String url = (String) request.getSession().getAttribute("url");
             return R.ok().put("url",url);

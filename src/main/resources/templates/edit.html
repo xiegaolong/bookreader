@@ -115,6 +115,58 @@
                 })
             });
 
+            //添加文件夹
+            $('.add-folder').click(function(){
+                // 显示弹窗
+                $('.folder-modal').fadeIn();
+                // 重置表单
+                $('#folderName').val('');
+                generateFolderId();
+            });
+
+            // 关闭弹窗
+            $('.close-modal').click(function(){
+                $('.folder-modal').fadeOut();
+            });
+
+            // 点击遮罩层关闭弹窗
+            $('.folder-modal').click(function(e){
+                if(e.target === this){
+                    $(this).fadeOut();
+                }
+            });
+
+            // 保存文件夹
+            $('.save-folder-btn').click(function(){
+                var folderId = $('#folderId').val();
+                var folderName = $('#folderName').val();
+
+                if(!folderName.trim()){
+                    alert('请输入文件夹名称');
+                    return;
+                }
+
+                let params = {
+                    menuId: folderId,
+                    menuName: folderName,
+                    system: $('#system').val()
+                }
+
+                $.post('/menu/add', params, function(){
+                    alert('添加成功');
+                    $('.folder-modal').fadeOut();
+                    location.reload();
+                });
+            });
+
+            // 生成文件夹ID
+            function generateFolderId(){
+                var existingFolders = $('.menu-item').length;
+                var folderId = 1000 + (existingFolders * 1000);
+                $('#folderId').val(folderId);
+                $('#folderIdDisplay').text(folderId);
+            }
+
         })
 
 
@@ -137,6 +189,7 @@
 
     <!-- 左侧导航栏 -->
     <div class="sidebar">
+        <div class="add-folder" >+添加文件夹</div>
         <div class="menu-item" th:each="menu : ${menuList}">
             <div class="menu-header"  th:classappend="${menu.active} ? 'active'">
                 <span th:text="${menu.menuName}"></span>
@@ -166,4 +219,152 @@
 </div>
 </body>
 
+<!-- 添加文件夹弹窗 -->
+<div class="folder-modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span class="modal-title">添加文件夹</span>
+            <span class="close-modal">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div class="input-item">
+                <label class="input-label">菜单类型</label>
+                <input disabled class="input-swap" id="fileType" value="文件夹">
+            </div>
+            <div class="input-item">
+                <label class="input-label">菜单ID</label>
+                <input disabled class="input-swap" id="folderId" value="1000">
+            </div>
+            <div class="input-item">
+                <label class="input-label">文件夹名称</label>
+                <input type="text" id="folderName" class="input-swap" placeholder="请输入文件夹名称">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel close-modal">取消</button>
+            <button class="btn-save save-folder-btn">保存</button>
+        </div>
+    </div>
+</div>
+
 </html>
+
+<style>
+    .add-folder{
+        width:80%;margin:0 auto;text-align: center;
+        border: 1px solid #5bc0de;height:40px;line-height: 40px;
+        background: #31b0d5;
+    }
+
+    /* 弹窗遮罩层 */
+    .folder-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+    }
+
+    /* 弹窗内容 */
+    .modal-content {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 600px;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    /* 弹窗头部 */
+    .modal-header {
+        padding: 15px 20px;
+        border-bottom: 1px solid #e5e5e5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .close-modal {
+        font-size: 24px;
+        color: #999;
+        cursor: pointer;
+        line-height: 1;
+    }
+
+    .close-modal:hover {
+        color: #333;
+    }
+
+    /* 弹窗主体 */
+    .modal-body {
+        width:100%;
+        padding: 20px;
+    }
+
+    .input-item {
+        width: 100%;
+        height: 40px;
+        margin-bottom: 10px;
+    }
+
+    .input-label {
+        width: 200px;
+        float: left;
+        font-size: 14px;
+        height: 32px;
+        line-height: 32px;
+        color: #333;
+    }
+
+    .input-swap {
+        width: calc(100% - 250px);
+        height: 32px;
+        float: left;
+        padding-left: 10px;
+    }
+
+    /* 弹窗底部 */
+    .modal-footer {
+        padding: 15px 20px;
+        border-top: 1px solid #e5e5e5;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .btn-cancel, .btn-save {
+        padding: 8px 20px;
+        font-size: 14px;
+        border-radius: 4px;
+        cursor: pointer;
+        border: none;
+    }
+
+    .btn-cancel {
+        background: #f5f5f5;
+        color: #666;
+    }
+
+    .btn-cancel:hover {
+        background: #e5e5e5;
+    }
+
+    .btn-save {
+        background: #5bc0de;
+        color: #fff;
+    }
+
+    .btn-save:hover {
+        background: #46b8da;
+    }
+</style>

@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.bookreader.entity.SysMenu;
 import com.bookreader.service.SysMenuService;
 import com.bookreader.utils.R;
+import com.bookreader.utils.SystemConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
@@ -23,14 +24,16 @@ import java.util.List;
 @RequestMapping("/menu")
 @Slf4j
 public class MenuController {
-    @Value("${init.systemName}")
-    private String systemName;
+
     @Resource
     private SysMenuService sysMenuService;
 
+    @Resource
+    private SystemConfig systemConfig;
+
     @GetMapping("/{system}")
     public String list(@PathVariable String system,Model model, HttpServletRequest request){
-        request.getSession().setAttribute("systemName", systemName);
+        systemConfig.initTitle();
         Object username = request.getSession().getAttribute("username");
         if (username == null){
             request.getSession().setAttribute("url", "/menu/"+system);

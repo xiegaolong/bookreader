@@ -4,8 +4,10 @@ import cn.hutool.core.io.FileUtil;
 import com.bookreader.entity.SysMenu;
 import com.bookreader.service.SysMenuService;
 import com.bookreader.utils.R;
+import com.bookreader.utils.SystemConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -25,19 +27,18 @@ import java.util.List;
 @Slf4j
 public class EditController {
 
-    @Value("${init.systemName}")
-    private String systemName;
     @Resource
     private SysMenuService sysMenuService;
 
-    @Value("${resource.systempath}")
-    private String systempath;
+    @Autowired
+    private SystemConfig systemConfig;
+
 
 
 
     @GetMapping("/{system}/{id}")
     public String edit(@PathVariable String system,@PathVariable String id, Model model,HttpServletRequest request){
-        request.getSession().setAttribute("systemName", systemName);
+        systemConfig.initTitle();
         Object username = request.getSession().getAttribute("username");
         if (username == null){
             request.getSession().setAttribute("url", "/edit/"+system+"/"+id);
