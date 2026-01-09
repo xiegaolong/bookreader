@@ -3,8 +3,10 @@ package com.bookreader.controller;
 import cn.hutool.core.io.FileUtil;
 import com.bookreader.entity.SysMenu;
 import com.bookreader.service.SysMenuService;
+import com.bookreader.utils.MenuUtils;
 import com.bookreader.utils.R;
 import com.bookreader.utils.SystemConfig;
+import com.bookreader.vo.Ztree;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,38 +38,27 @@ public class EditController {
 
 
 
-    @GetMapping("/{system}/{id}")
+
+
+
+    @GetMapping("/{system}/{id}.md")
     public String edit(@PathVariable String system,@PathVariable String id, Model model,HttpServletRequest request){
         systemConfig.initTitle();
         Object username = request.getSession().getAttribute("username");
         if (username == null){
-            request.getSession().setAttribute("url", "/edit/"+system+"/"+id);
+            request.getSession().setAttribute("url", "/edit/"+system+"/"+id+".md");
             return "login";
         }
         List<SysMenu> menuList = sysMenuService.getMenuTree(system);
-
-        Long activeId = null;
         SysMenu activeMenu = null;
-
-        String title = "";
-
-        if (menuList != null && menuList.size() > 0 && StringUtils.isNotEmpty(id)) {
-            for(SysMenu menu : menuList){
-                for(SysMenu sMenu: menu.getSubMenus()){
-                    if (sMenu.getMenuId().intValue() == Integer.parseInt(id)){
-                        menu.setActive(true);
-                        sMenu.setActive(true);
-                        title = sMenu.getMenuName();
-                        activeId = sMenu.getMenuId();
-                        break;
-                    }
-                }
+        Long activeId = null;
+        if (StringUtils.isNotEmpty(id) && StringUtils.isNumeric(id)){
+            activeId = Long.valueOf(id);
+            if (activeId != null){
+                activeMenu = sysMenuService.findById(system,activeId);
+                request.getSession().setAttribute("title", activeMenu.getMenuName());
             }
         }
-        if (activeId != null){
-            activeMenu = sysMenuService.findById(system,activeId);
-        }
-        request.getSession().setAttribute("title", title);
         model.addAttribute("system", system);
         model.addAttribute("menuList", menuList);
         model.addAttribute("activeId", activeId);

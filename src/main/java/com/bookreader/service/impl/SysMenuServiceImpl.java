@@ -40,6 +40,9 @@ public class SysMenuServiceImpl implements SysMenuService {
             String json = FileUtil.readUtf8String(path);
 
             List<SysMenu> menuList = JSON.parseArray(json, SysMenu.class);
+            for(SysMenu menu : menuList){
+                menu.setActive(false);
+            }
             return menuList;
         }
         return new ArrayList<>();

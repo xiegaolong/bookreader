@@ -94,7 +94,7 @@
         <div class="header-right">
             <div class="settings-icon" id="settingsIcon"></div>
             <div class="dropdown-menu" id="dropdownMenu">
-                <a class="dropdown-item" th:href="'/edit/'+${system}+ '/' + ${activeId}">编辑模式</a>
+                <a class="dropdown-item" th:href="'/edit/'+${system}+ '/' + ${activeId}+'.md'">编辑模式</a>
             </div>
         </div>
     </div>
@@ -107,7 +107,7 @@
                 <span class="arrow" th:classappend="${menu.active} ? 'rotated'"></span>
             </div>
             <div class="submenu" th:classappend="${menu.active} ? 'active'" >
-                <a th:href="'/view/'+${system} + '/' + ${sItem.menuId}" class="submenu-item" th:classappend="${sItem.active} ? 'active'" th:each="sItem : ${menu.subMenus}" th:text="${sItem.menuName}"></a>
+                <a th:href="'/view/'+${system} + '/' + ${sItem.menuId}+'.md'" class="submenu-item" th:classappend="${sItem.active} ? 'active'" th:each="sItem : ${menu.subMenus}" th:text="${sItem.menuName}"></a>
                 <div th:if="${menuStat.last}"  style="height: 50px;"></div>
             </div>
         </div>

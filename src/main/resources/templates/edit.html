@@ -22,12 +22,257 @@
     <script src="/editor/lib/jquery.flowchart.min.js"></script>
     <script src="/editor/editormd.min.js"></script>
     <script src="/js/header.js"></script>
+    <script src="/zTree/js/jquery.ztree.core.js"></script>
+    <script src="/zTree/js/jquery.ztree.excheck.js"></script>
+    <script src="/zTree/js/jquery.ztree.exedit.min.js"></script>
+    <link rel="stylesheet" href="/zTree/css/zTreeStyle/zTreeStyle.css">
 
     <script>
+        var newCount = 1;
+
+        var setting = {
+            view: {
+                enable: true,
+                addHoverDom: addHoverDom,
+                removeHoverDom: removeHoverDom,
+                selectedMulti: false
+            },
+            edit: {
+                enable: true,
+                editNameSelectAll: true,
+                showRemoveBtn: true,
+                showRenameBtn: true
+            },
+            data: {
+                keep: {
+                    parent:true,
+                    leaf:true
+                },
+                simpleData: {
+                    enable: true
+                }
+            },
+            callback: {
+                beforeDrag: beforeDrag,
+                beforeRemove: beforeRemove,
+                beforeRename: beforeRename,
+                onRemove: onRemove,
+                onRename: onRename,
+                onClick: onClick
+            }
+        };
+
+        function onClick(event, treeId, treeNode) {
+            // 点击叶子节点时跳转到编辑页面
+            if (!treeNode.isParent) {
+                window.location.href = '/edit/' + $('#system').val() + '/' + treeNode.id+'.md';
+            }
+        }
+
+        function beforeDrag(treeId, treeNodes) {
+            for (var i=0,l=treeNodes.length; i<l; i++) {
+                if (treeNodes[i].drag === false) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        function beforeDrop(treeId, treeNodes, targetNode, moveType) {
+            // 只有同级菜单才能移动
+            if (treeNodes[0].level !== targetNode.level) {
+                alert('只能同级菜单之间移动');
+                return false;
+            }
+            // 不允许移动到内部（inner），只能前后移动
+            if (moveType === 'inner') {
+                alert('不支持移动到父节点内部');
+                return false;
+            }
+            return targetNode ? targetNode.drop !== false : true;
+        }
+
+        function beforeRemove(treeId, treeNode) {
+            var zTree = $.fn.zTree.getZTreeObj("leftTree");
+            zTree.selectNode(treeNode);
+            return confirm("确认删除菜单 -- " + treeNode.name + " 吗？");
+        }
+
+        function onRemove(e, treeId, treeNode) {
+            // 调用后台删除接口
+            deleteMenu(treeNode.id);
+        }
+
+        function beforeRename(treeId, treeNode, newName, isCancel) {
+            if (newName.length == 0) {
+                alert("菜单名称不能为空.");
+                return false;
+            }
+            return true;
+        }
+
+        function onRename(e, treeId, treeNode, isCancel) {
+            // 调用后台更新接口
+        }
+
+        function addHoverDom(treeId, treeNode) {
+            var sObj = $("#" + treeNode.tId + "_span");
+            if (treeNode.editNameFlag || $("#addBtn_"+treeNode.tId).length>0) return;
+            var addStr = "<span class='button add' id='addBtn_" + treeNode.tId
+                + "' title='add node' onfocus='this.blur();'></span>";
+            sObj.after(addStr);
+            var btn = $("#addBtn_"+treeNode.tId);
+            if (btn) btn.bind("click", function(){
+                var zTree = $.fn.zTree.getZTreeObj("leftTree");
+                // 生成新的菜单ID
+                var newId = generateNewMenuId();
+                zTree.addNodes(treeNode, {id: newId, pId: treeNode.id, name: "新菜单"});
+                // 添加到后台
+                return false;
+            });
+        }
+
+        function removeHoverDom(treeId, treeNode) {
+            $("#addBtn_"+treeNode.tId).unbind().remove();
+        }
+
+        // 生成新的菜单ID
+        function generateNewMenuId() {
+            var zTree = $.fn.zTree.getZTreeObj("leftTree");
+            var nodes = zTree.getNodes();
+            var maxId = 0;
+            function traverse(nodes) {
+                for (var i = 0; i < nodes.length; i++) {
+                    if (nodes[i].id > maxId) {
+                        maxId = nodes[i].id;
+                    }
+                    if (nodes[i].children && nodes[i].children.length > 0) {
+                        traverse(nodes[i].children);
+                    }
+                }
+            }
+            traverse(nodes);
+            return maxId + 1;
+        }
+
+        // 添加菜单到后台
+        function editTree() {
+            var system = $("#system").val();
+            var treeObj = $.fn.zTree.getZTreeObj("leftTree");
+            var node = treeObj.getNodes();
+            var nodes = treeObj.transformToArray(node); //获取树所有节点
+            var menuList = new Array();
+            for (let i = 0; i < nodes.length; i++) {
+                if (!nodes[i].pId || nodes[i].pId == null ){
+                    nodes[i].pId = 0
+                }
+                menuList.push({menuId: nodes[i].id,parentId:nodes[i].pId,menuName:nodes[i].name})
+            }
+            var maxDepth = calculateMaxDepthIterative(menuList);
+            alert(maxDepth)
+            if(maxDepth > 2){
+                alert('只支持二级菜单')
+            }else{
+                $.ajax({
+                    url: '/menu/saveOrEdit?system='+system,
+                    type: 'POST',
+                    data: JSON.stringify(menuList),        // 关键：转成 JSON 字符串
+                    contentType: 'application/json',   // 关键：声明 JSON
+                    success: function (r) {
+                        alert('保存成功')
+                    }
+                });
+            }
+        }
+
+        //计算层级
+        function calculateMaxDepthIterative(data, rootParentId = 0) {
+            if (!Array.isArray(data) || data.length === 0) {
+                return 0;
+            }
+
+            // 构建父子关系映射
+            const parentToChildren = new Map();
+            const nodeMap = new Map();
+
+            data.forEach(item => {
+                nodeMap.set(item.menuId, { ...item, depth: 0 });
+
+                if (!parentToChildren.has(item.parentId)) {
+                    parentToChildren.set(item.parentId, []);
+                }
+                parentToChildren.get(item.parentId).push(item.menuId);
+            });
+
+            // 找出所有根节点
+            const rootIds = parentToChildren.get(rootParentId) || [];
+
+            if (rootIds.length === 0) {
+                return 0;
+            }
+
+            let maxDepth = 0;
+
+            // 使用栈进行深度优先遍历
+            for (const rootId of rootIds) {
+                const stack = [{ id: rootId, depth: 1 }];
+
+                while (stack.length > 0) {
+                    const { id, depth } = stack.pop();
+
+                    // 更新最大深度
+                    if (depth > maxDepth) {
+                        maxDepth = depth;
+                    }
+
+                    // 获取子节点
+                    const childrenIds = parentToChildren.get(id) || [];
+                    for (const childId of childrenIds) {
+                        stack.push({ id: childId, depth: depth + 1 });
+                    }
+                }
+            }
+
+            return maxDepth;
+        }
+
+        // 删除菜单
+        function deleteMenu(menuId) {
+            var system = $("#system").val();
+            $.ajax({
+                url: '/menu/delete/'+system+'/' + menuId+'.md',
+                type: 'DELETE',
+                success: function(res) {
+                    console.log('删除成功');
+                }
+            });
+        }
+        // 添加父级菜单
+        function addParentMenu() {
+            var zTree = $.fn.zTree.getZTreeObj("leftTree");
+            var newId = generateNewMenuId();
+            var newNode = {id: newId, pId: 0, name: "新父级菜单", isParent: true};
+            zTree.addNodes(null, newNode);
+        }
+
+        function getTree(){
+            var system = $("#system").val();
+            var menuId = $("#menuId").val();
+            $.ajax({
+                url: '/menu/getTree/'+system+"/"+menuId,
+                type: 'get',
+                contentType: 'application/json',
+                success: function (res) {
+                    $.fn.zTree.init($("#leftTree"), setting, res);
+                }
+            });
+
+        }
 
         var fullscreen = false;
         var myEditor;
         $(function () {
+
+            getTree();
 
             //计算高度，全屏高度 - 100px
             var height = $(window).height() - 200;
@@ -96,7 +341,7 @@
             $('.sidebar').on('click', '.nav-item', function() {
                 var menuId = $(this).data('menu-id');
                 if (menuId) {
-                    window.location.href = '/edit/' + menuId;
+                    window.location.href = '/edit/' + menuId+'.md';
                 }
             });
 
@@ -115,58 +360,6 @@
                 })
             });
 
-            //添加文件夹
-            $('.add-folder').click(function(){
-                // 显示弹窗
-                $('.folder-modal').fadeIn();
-                // 重置表单
-                $('#folderName').val('');
-                generateFolderId();
-            });
-
-            // 关闭弹窗
-            $('.close-modal').click(function(){
-                $('.folder-modal').fadeOut();
-            });
-
-            // 点击遮罩层关闭弹窗
-            $('.folder-modal').click(function(e){
-                if(e.target === this){
-                    $(this).fadeOut();
-                }
-            });
-
-            // 保存文件夹
-            $('.save-folder-btn').click(function(){
-                var folderId = $('#folderId').val();
-                var folderName = $('#folderName').val();
-
-                if(!folderName.trim()){
-                    alert('请输入文件夹名称');
-                    return;
-                }
-
-                let params = {
-                    menuId: folderId,
-                    menuName: folderName,
-                    system: $('#system').val()
-                }
-
-                $.post('/menu/add', params, function(){
-                    alert('添加成功');
-                    $('.folder-modal').fadeOut();
-                    location.reload();
-                });
-            });
-
-            // 生成文件夹ID
-            function generateFolderId(){
-                var existingFolders = $('.menu-item').length;
-                var folderId = 1000 + (existingFolders * 1000);
-                $('#folderId').val(folderId);
-                $('#folderIdDisplay').text(folderId);
-            }
-
         })
 
 
@@ -181,28 +374,21 @@
         <div class="header-right">
             <div class="settings-icon" id="settingsIcon"></div>
             <ul class="dropdown-menu" id="dropdownMenu">
-                <li><a class="dropdown-item" th:href="'/view/'+${system}+ '/' + ${activeId}">阅读模式</a></li>
-                <li><a class="dropdown-item" th:href="'/menu/'+${system}">菜单管理</a></li>
+                <li><a class="dropdown-item" th:href="'/view/'+${system}+ '/' + ${activeId}+'.md'">阅读模式</a></li>
             </ul>
         </div>
     </div>
 
     <!-- 左侧导航栏 -->
     <div class="sidebar">
-        <div class="add-folder" >+添加文件夹</div>
-        <div class="menu-item" th:each="menu : ${menuList}">
-            <div class="menu-header"  th:classappend="${menu.active} ? 'active'">
-                <span th:text="${menu.menuName}"></span>
-                <span class="arrow" th:classappend="${menu.active} ? 'rotated'"></span>
-            </div>
-            <div class="submenu" th:classappend="${menu.active} ? 'active'" >
-                <a th:href="'/edit/' + ${system} +'/'+ ${sItem.menuId}" class="submenu-item" th:classappend="${sItem.active} ? 'active'" th:each="sItem : ${menu.subMenus}" th:text="${sItem.menuName}"></a>
-                <!-- 如果是最后一个menu-item且菜单已展开，添加空白占位div -->
-                <div th:if="${menuStat.last}"  style="height: 50px;"></div>
-            </div>
+        <div class="btn-swap">
+            <div class="add-parent-menu-btn" onclick="addParentMenu()">+ 添加父级菜单</div>
+            <div class="add-parent-menu-btn" onclick="editTree()">保存菜单</div>
         </div>
 
+        <ul id="leftTree" class="ztree">
 
+        </ul>
 
     </div>
 
@@ -219,152 +405,72 @@
 </div>
 </body>
 
-<!-- 添加文件夹弹窗 -->
-<div class="folder-modal" style="display: none;">
-    <div class="modal-content">
-        <div class="modal-header">
-            <span class="modal-title">添加文件夹</span>
-            <span class="close-modal">&times;</span>
-        </div>
-        <div class="modal-body">
-            <div class="input-item">
-                <label class="input-label">菜单类型</label>
-                <input disabled class="input-swap" id="fileType" value="文件夹">
-            </div>
-            <div class="input-item">
-                <label class="input-label">菜单ID</label>
-                <input disabled class="input-swap" id="folderId" value="1000">
-            </div>
-            <div class="input-item">
-                <label class="input-label">文件夹名称</label>
-                <input type="text" id="folderName" class="input-swap" placeholder="请输入文件夹名称">
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn-cancel close-modal">取消</button>
-            <button class="btn-save save-folder-btn">保存</button>
-        </div>
-    </div>
-</div>
 
 </html>
 
 <style>
-    .add-folder{
-        width:80%;margin:0 auto;text-align: center;
-        border: 1px solid #5bc0de;height:40px;line-height: 40px;
-        background: #31b0d5;
-    }
 
-    /* 弹窗遮罩层 */
-    .folder-modal {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0, 0, 0, 0.5);
-        z-index: 1000;
-    }
-
-    /* 弹窗内容 */
-    .modal-content {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 600px;
-        background: #fff;
-        border-radius: 8px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-    }
-
-    /* 弹窗头部 */
-    .modal-header {
-        padding: 15px 20px;
-        border-bottom: 1px solid #e5e5e5;
+    /* 二级菜单项包装器 */
+    .submenu-item-wrapper {
+        position: relative;
         display: flex;
-        justify-content: space-between;
         align-items: center;
     }
 
-    .modal-title {
-        font-size: 16px;
-        font-weight: 600;
-        color: #333;
+    .submenu-item-wrapper .submenu-item {
+        flex: 1;
     }
 
-    .close-modal {
-        font-size: 24px;
-        color: #999;
-        cursor: pointer;
-        line-height: 1;
+    .edit-sub-btn {
+        position: absolute;
+        right: 5px;
+        opacity: 0;
+        transition: opacity 0.2s;
     }
 
-    .close-modal:hover {
-        color: #333;
+    .submenu-item-wrapper:hover .edit-sub-btn {
+        opacity: 1;
     }
 
-    /* 弹窗主体 */
-    .modal-body {
+
+    .menu-header:hover .edit-btn {
+        opacity: 1;
+    }
+    .btn-swap{
         width:100%;
-        padding: 20px;
-    }
-
-    .input-item {
-        width: 100%;
         height: 40px;
-        margin-bottom: 10px;
     }
 
-    .input-label {
-        width: 200px;
+    /* 添加父级菜单按钮 */
+    .add-parent-menu-btn {
+        width: 45%;
         float: left;
-        font-size: 14px;
-        height: 32px;
-        line-height: 32px;
-        color: #333;
-    }
-
-    .input-swap {
-        width: calc(100% - 250px);
-        height: 32px;
-        float: left;
-        padding-left: 10px;
-    }
-
-    /* 弹窗底部 */
-    .modal-footer {
-        padding: 15px 20px;
-        border-top: 1px solid #e5e5e5;
-        display: flex;
-        justify-content: flex-end;
-        gap: 10px;
-    }
-
-    .btn-cancel, .btn-save {
-        padding: 8px 20px;
-        font-size: 14px;
+        padding: 5px;
+        margin-left: 10px;
+        text-align: center;
+        border: 1px solid #5bc0de;
+        background: #31b0d5;
+        color: #fff;
         border-radius: 4px;
         cursor: pointer;
-        border: none;
+        font-size: 14px;
+        transition: background 0.2s;
     }
 
-    .btn-cancel {
-        background: #f5f5f5;
-        color: #666;
+    .add-parent-menu-btn:hover {
+        background: #269abc;
+    }
+    .ztree{
+        width:100%;
+        height:100%;
     }
 
-    .btn-cancel:hover {
-        background: #e5e5e5;
-    }
-
-    .btn-save {
-        background: #5bc0de;
-        color: #fff;
-    }
-
-    .btn-save:hover {
-        background: #46b8da;
+    /* zTree 添加按钮样式 */
+    .ztree li span.button.add {
+        margin-left: 2px;
+        margin-right: -1px;
+        background-position: -144px 0;
+        vertical-align: top;
+        *vertical-align: middle;
     }
 </style>

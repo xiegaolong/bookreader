@@ -45,10 +45,10 @@ public class ViewController {
                 }
             }
         }
-        return "redirect:/view/"+system+"/"+activeId;
+        return "redirect:/view/"+system+"/"+activeId+".md";
     }
 
-    @GetMapping("/{system}/{id}")
+    @GetMapping("/{system}/{id}.md")
     public String view(@PathVariable String system,@PathVariable String id, Model model, HttpServletRequest request){
         systemConfig.initTitle();
         //获取菜单列表
