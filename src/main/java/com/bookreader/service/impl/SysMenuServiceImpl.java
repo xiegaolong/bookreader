@@ -8,6 +8,7 @@ import com.bookreader.utils.R;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -26,10 +27,13 @@ public class SysMenuServiceImpl implements SysMenuService {
 
 
     private String getMenuPath(String system) {
+
         return systempath + "data/"+ system + "/menu.json";
     }
 
     private String getMdPath(String system, Long menuId){
+
+
         return  systempath  + "data/"+ system + "/" + menuId + ".md";
     }
 
@@ -116,5 +120,11 @@ public class SysMenuServiceImpl implements SysMenuService {
         String path = getMdPath(system, menuId);
         FileUtil.writeUtf8String(content, path);
         return R.ok("保存成功");
+    }
+
+
+    @Override
+    public void deleteById(String system, Long id) {
+
     }
 }

@@ -168,7 +168,6 @@
                 menuList.push({menuId: nodes[i].id,parentId:nodes[i].pId,menuName:nodes[i].name})
             }
             var maxDepth = calculateMaxDepthIterative(menuList);
-            alert(maxDepth)
             if(maxDepth > 2){
                 alert('只支持二级菜单')
             }else{
@@ -258,7 +257,7 @@
             var system = $("#system").val();
             var menuId = $("#menuId").val();
             $.ajax({
-                url: '/menu/getTree/'+system+"/"+menuId,
+                url: '/menu/getTree/'+system+"?menuId="+menuId,
                 type: 'get',
                 contentType: 'application/json',
                 success: function (res) {

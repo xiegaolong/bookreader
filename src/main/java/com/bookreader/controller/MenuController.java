@@ -60,9 +60,9 @@ public class MenuController {
     }
 
 
-    @GetMapping("getTree/{system}/{menuId}")
+    @GetMapping("getTree/{system}")
     @ResponseBody
-    public List<Map<String, Object>> getTree(@PathVariable String system,@PathVariable String menuId){
+    public List<Map<String, Object>> getTree(@PathVariable String system, String menuId){
         List<SysMenu> menuList = sysMenuService.getMenuTree(system);
         if (menuList != null && menuList.size() > 0 && StringUtils.isNotEmpty(menuId) && StringUtils.isNotEmpty(menuId)) {
             for(SysMenu menu : menuList){
@@ -89,5 +89,21 @@ public class MenuController {
             result.add(map);
         }
         return result;
+    }
+
+
+    @GetMapping("/delete/{system}/{menuId}.md")
+    public String delete(@PathVariable String system,@PathVariable String menuId,Model model, HttpServletRequest request){
+        systemConfig.initTitle();
+        Object username = request.getSession().getAttribute("username");
+        if (username == null){
+            request.getSession().setAttribute("url", "/menu/"+system);
+            return "login";
+        }
+        List<SysMenu> menuList = sysMenuService.getMenuList(system);
+
+        model.addAttribute("menuList", menuList);
+        model.addAttribute("system", system);
+        return "menu";
     }
 }

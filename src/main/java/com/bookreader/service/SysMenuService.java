@@ -22,6 +22,7 @@ public interface SysMenuService {
 
 
     SysMenu findById(String system,Long id);
+    void deleteById(String system,Long id);
 
 
     R saveOrEdit(String system,List<SysMenu> menuList);
