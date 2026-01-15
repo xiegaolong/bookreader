@@ -267,9 +267,18 @@
 
         }
 
+        function displayContent(){
+            var menuId = $("#menuId").val();
+            if(!menuId || menuId ==null || menuId == 'null' || menuId === '0' ){
+                $(".main-content").hide()
+            }
+        }
+
         var fullscreen = false;
         var myEditor;
         $(function () {
+
+            displayContent();
 
             getTree();
 
@@ -280,6 +289,8 @@
                 width: "100%",
                 height: height,
                 path : "/editor/lib/",
+                flowChart: true,          // 启用流程图
+                sequenceDiagram: true,    // 启用时序图（可选）
                 markdown: $("#md").val(),
                 imageUpload     : true,
                 imageFormats    : ["jpg","jpeg","gif","png","bmp","webp"],
