@@ -1,6 +1,7 @@
 package com.bookreader.controller;
 
 import com.bookreader.entity.SystemItem;
+import com.bookreader.utils.JarPathUtils;
 import com.bookreader.utils.R;
 import com.bookreader.utils.SystemConfig;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +33,9 @@ public class HomeController {
 
     @GetMapping("/")
     public String index(Model model, HttpServletRequest request){
+
+        String jarDirectory = JarPathUtils.getJarDirectory();
+        System.out.println("index> "+jarDirectory);
 
         systemConfig.initTitle();
 

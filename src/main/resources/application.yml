@@ -5,6 +5,4 @@ server:
       timeout: 3600m
 
 resource:
-  savepath: /bookreader/resource/
   showpath: /resource/show/
-  systempath: /bookreader/

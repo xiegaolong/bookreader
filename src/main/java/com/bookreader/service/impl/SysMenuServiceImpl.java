@@ -4,13 +4,11 @@ import cn.hutool.core.io.FileUtil;
 import com.alibaba.fastjson.JSON;
 import com.bookreader.entity.SysMenu;
 import com.bookreader.service.SysMenuService;
+import com.bookreader.utils.JarPathUtils;
 import com.bookreader.utils.R;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.io.File;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -22,17 +20,15 @@ import java.util.stream.Collectors;
 @Service
 public class SysMenuServiceImpl implements SysMenuService {
 
-    @Value("${resource.systempath}")
-    private String systempath;
 
 
     private String getMenuPath(String system) {
-
+        String systempath = JarPathUtils.getJarDirectory()+"/";
         return systempath + "data/"+ system + "/menu.json";
     }
 
     private String getMdPath(String system, Long menuId){
-
+        String systempath = JarPathUtils.getJarDirectory()+"/";
 
         return  systempath  + "data/"+ system + "/" + menuId + ".md";
     }

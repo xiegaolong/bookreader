@@ -1,19 +1,16 @@
 package com.bookreader.controller;
 
 import cn.hutool.core.io.FileUtil;
-import com.alibaba.fastjson.JSON;
+import com.bookreader.utils.JarPathUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.tomcat.util.http.fileupload.IOUtils;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.annotation.Resource;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletResponse;
 import java.io.*;
@@ -35,16 +32,14 @@ public class ResourceController {
 
     private static final String CHARACTER_ENCODING = "UTF-8";
     private static final String CONTENT_TYPE = "application/json; charset=utf-8";
-
-    @Value("${resource.savepath}")
-    private String savepath;
-
-    @Value("${resource.showpath}")
-    private String showpath;
+    private static final String SHOWPATH = "/resource/show/";
 
 
-    @RequestMapping("/upload")
-    public Map<String,Object> upload(@RequestParam("editormd-image-file") MultipartFile file) {
+
+
+    @RequestMapping("/upload/{system}")
+    public Map<String,Object> upload(@RequestParam("editormd-image-file") MultipartFile file,@PathVariable String system) {
+        String savepath = JarPathUtils.getJarDirectory()+"/data/"+system+"/resource/";
         Map<String,Object> map = new HashMap<>();
         try {
             if (!file.isEmpty()) {
@@ -54,7 +49,7 @@ public class ResourceController {
                 String suffix = filename.substring(filename.lastIndexOf("."));
                 filename = System.currentTimeMillis() + suffix;
                 FileUtil.writeBytes(file.getBytes(), savepath + filename);
-                String url =  showpath + filename;
+                String url =  SHOWPATH + system+"/" + filename;
 
                 map.put("success", 1);
                 map.put("message", "上传成功");
@@ -70,9 +65,9 @@ public class ResourceController {
 
 
 
-    @RequestMapping("/show/{filename}")
-    public void show(@PathVariable String filename, HttpServletResponse response) {
-
+    @RequestMapping("/show/{system}/{filename}")
+    public void show(@PathVariable String system,@PathVariable String filename, HttpServletResponse response) {
+        String savepath = JarPathUtils.getJarDirectory()+"/data/"+system+"/resource/";
         Path path = Paths.get(savepath, filename);
         File tmpFile = path.toFile();
 

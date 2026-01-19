@@ -284,7 +284,8 @@
 
             //计算高度，全屏高度 - 100px
             var height = $(window).height() - 200;
-
+            var system = $("#system").val();
+            var url = "/resource/upload/"+system
             myEditor = editormd("editor", {
                 width: "100%",
                 height: height,
@@ -294,7 +295,7 @@
                 markdown: $("#md").val(),
                 imageUpload     : true,
                 imageFormats    : ["jpg","jpeg","gif","png","bmp","webp"],
-                imageUploadURL  : "/resource/upload"
+                imageUploadURL  : url
             });
 
 
