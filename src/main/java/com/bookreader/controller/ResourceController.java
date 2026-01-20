@@ -38,8 +38,8 @@ public class ResourceController {
 
 
     @RequestMapping("/upload/{system}")
-    public Map<String,Object> upload(@RequestParam("editormd-image-file") MultipartFile file,@PathVariable String system) {
-        String savepath = JarPathUtils.getJarDirectory()+"/data/"+system+"/resource/";
+    public Map<String,Object> upload(@RequestParam("editormd-image-file") MultipartFile file) {
+        String savepath = JarPathUtils.getJarDirectory()+"/data/resource/";
         Map<String,Object> map = new HashMap<>();
         try {
             if (!file.isEmpty()) {
@@ -49,7 +49,7 @@ public class ResourceController {
                 String suffix = filename.substring(filename.lastIndexOf("."));
                 filename = System.currentTimeMillis() + suffix;
                 FileUtil.writeBytes(file.getBytes(), savepath + filename);
-                String url =  SHOWPATH + system+"/" + filename;
+                String url =  SHOWPATH  + filename;
 
                 map.put("success", 1);
                 map.put("message", "上传成功");
@@ -65,9 +65,9 @@ public class ResourceController {
 
 
 
-    @RequestMapping("/show/{system}/{filename}")
-    public void show(@PathVariable String system,@PathVariable String filename, HttpServletResponse response) {
-        String savepath = JarPathUtils.getJarDirectory()+"/data/"+system+"/resource/";
+    @RequestMapping("/show/{filename}")
+    public void show(@PathVariable String filename, HttpServletResponse response) {
+        String savepath = JarPathUtils.getJarDirectory()+"/data/resource/";
         Path path = Paths.get(savepath, filename);
         File tmpFile = path.toFile();
 

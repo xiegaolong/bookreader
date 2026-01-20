@@ -4,5 +4,3 @@ server:
     session:
       timeout: 3600m
 
-resource:
-  showpath: /resource/show/
