@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="/editor/examples/css/style.css">
     <link rel="stylesheet" href="/editor/css/editormd.css">
     <link rel="stylesheet" href="/css/bookreader.css">
+    <!-- 引入 Font Awesome 图标库 -->
+    <link rel="stylesheet" href="/font-awesome/css/all.min.css">
     <script src="/editor/lib/marked.min.js"></script>
     <script src="/editor/lib/prettify.min.js"></script>
     <script src="/editor/lib/marked.min.js"></script>
@@ -22,6 +24,8 @@
     <script src="/editor/lib/jquery.flowchart.min.js"></script>
     <script src="/editor/editormd.min.js"></script>
     <script src="/js/header.js"></script>
+
+    <script src="/js/clipboard.min.js"></script>
 
     <script>
 
@@ -84,6 +88,89 @@
                 }
             });
 
+            // 分享图标点击事件
+            $('#shareIcon').click(function() {
+                // 获取当前页面的system和activeId
+                var system = $('#system').val();
+                var activeId = $('#menuId').val();
+
+                // 调用后台接口获取分享URL
+                $.ajax({
+                    url: '/share/getShareUrl',
+                    type: 'GET',
+                    data: {
+                        system: system,
+                        id: activeId
+                    },
+                    success: function(response) {
+                        // 复制URL到剪贴板
+                        var clipboard = new ClipboardJS('#shareIcon', {
+                            text: function() {
+                                return response;
+                            }
+                        });
+
+                        clipboard.on('success', function(e) {
+                            // 显示成功提示
+                            showNotification('URL已经复制成功，快去分享吧！');
+                            clipboard.destroy();
+                        });
+
+                        clipboard.on('error', function(e) {
+                            // 复制失败，使用传统方法
+                            var textArea = document.createElement("textarea");
+                            textArea.value = response;
+                            document.body.appendChild(textArea);
+                            textArea.select();
+                            document.execCommand('copy');
+                            document.body.removeChild(textArea);
+                            showNotification('URL已经复制成功，快去分享吧！');
+                        });
+                    },
+                    error: function() {
+                        showNotification('获取分享链接失败，请重试');
+                    }
+                });
+            });
+
+            // 显示通知提示
+            function showNotification(message) {
+                // 创建通知元素
+                var notification = $('<div class="notification">' + message + '</div>');
+
+                // 设置通知样式
+                notification.css({
+                    position: 'fixed',
+                    top: '90px',
+                    right: '20px',
+                    background: '#31b0d5',
+                    color: 'white',
+                    padding: '12px 20px',
+                    borderRadius: '4px',
+                    boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+                    zIndex: 9999,
+                    fontSize: '14px',
+                    opacity: 0,
+                    transition: 'opacity 0.3s'
+                });
+
+                // 添加到页面
+                $('body').append(notification);
+
+                // 显示动画
+                setTimeout(function() {
+                    notification.css('opacity', 1);
+                }, 10);
+
+                // 3秒后自动消失
+                setTimeout(function() {
+                    notification.css('opacity', 0);
+                    setTimeout(function() {
+                        notification.remove();
+                    }, 300);
+                }, 3000);
+            }
+
         })
 
     </script>
@@ -121,11 +208,18 @@
     <!-- 右侧内容区 -->
     <div class="main-content">
         <input type="hidden" id="menuId" th:value="${activeId}">
+        <input type="hidden" id="system" th:value="${system}">
         <textarea id="md" style="display: none" th:text="${content}"></textarea>
 
         <div id="editor"></div>
 
     </div>
 </div>
+
+<!-- 分享按钮 - 固定在右侧中间靠上 -->
+<div class="share-icon-fixed" id="shareIcon" title="分享">
+    <i class="fas fa-share-alt"></i>
+</div>
+
 </body>
 </html>

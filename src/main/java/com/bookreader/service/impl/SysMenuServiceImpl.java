@@ -1,7 +1,7 @@
 package com.bookreader.service.impl;
 
 import cn.hutool.core.io.FileUtil;
-import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson2.JSON;
 import com.bookreader.entity.SysMenu;
 import com.bookreader.service.SysMenuService;
 import com.bookreader.utils.JarPathUtils;

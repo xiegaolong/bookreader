@@ -51,6 +51,11 @@ public class ViewController {
     @GetMapping("/{system}/{id}.md")
     public String view(@PathVariable String system,@PathVariable String id, Model model, HttpServletRequest request){
         systemConfig.initTitle();
+        Object username = request.getSession().getAttribute("username");
+        if (username == null){
+            request.getSession().setAttribute("url", "/view/"+system+"/"+id+".md");
+            return "login";
+        }
         //获取菜单列表
         //menuList 中不包含content属性
         List<SysMenu> menuList = sysMenuService.getMenuTree(system);

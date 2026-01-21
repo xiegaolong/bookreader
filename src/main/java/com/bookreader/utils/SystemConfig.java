@@ -1,17 +1,16 @@
 package com.bookreader.utils;
 
 import cn.hutool.core.io.FileUtil;
-import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
 import com.bookreader.entity.SystemItem;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+
+import static cn.hutool.http.ContentType.JSON;
 
 /**
  * @author gaolong.xie
@@ -32,7 +31,6 @@ public class SystemConfig {
 
     private String getConfigPath() {
         String systempath = JarPathUtils.getJarDirectory()+"/";
-        System.out.println("systempath:"+systempath);
         return systempath + configName;
     }
 
@@ -40,7 +38,22 @@ public class SystemConfig {
         String configPath = getConfigPath();
         if (!new File(configPath).exists()){
             log.info("system.config 配置文件不存在!");
-        }else{
+            log.info("===========初始化syste.config============");
+            JSONObject jsonObject = new JSONObject();
+
+            Map<String,String> map = new TreeMap<>();
+            map.put("title","我的知识库");
+            map.put("username","admin");
+            map.put("password","admin123456");
+            log.info("title:{}",map.get("title"));
+            log.info("username:{}",map.get("username"));
+            log.info("password:{}",map.get("password"));
+            jsonObject.put("init",map);
+            String jsonStr = FastjsonFormatter.formatJson(jsonObject.toString());
+
+            FileUtil.writeUtf8String(jsonStr,configPath);
+            log.info("=====如需修改标题，账号和密码，请在{}文件中修改",configPath);
+        }
             String content = FileUtil.readUtf8String(configPath);
             JSONObject jsonObject = JSONObject.parseObject(content);
             String title = jsonObject.getJSONObject("init").getString("title");
@@ -51,8 +64,10 @@ public class SystemConfig {
             config.put("password",password);
 
             JSONArray systemArray = jsonObject.getJSONArray("system");
-            systemItems = JSONArray.parseArray(systemArray.toJSONString(), SystemItem.class);
-        }
+            if (systemArray != null && !systemArray.isEmpty()){
+                systemItems = JSONArray.parseArray(systemArray.toJSONString(), SystemItem.class);
+            }
+
     }
 
     public Map<String, String> getConfig() {

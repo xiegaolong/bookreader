@@ -1,5 +1,6 @@
 package com.bookreader.listener;
 
+import com.bookreader.utils.JarPathUtils;
 import com.bookreader.utils.SystemConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +30,7 @@ public class ApplicationEventListener implements ApplicationListener<Application
                 systemConfig.initConfig();
 
                 log.info("系统初始化成功");
+                log.info("当前系统目录:{}", JarPathUtils.getJarDirectory());
             }
 
         } catch (Exception e) {
