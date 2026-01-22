@@ -274,9 +274,18 @@
             }
         }
 
+        function initHeaderColor(){
+            const sysColor = $("#sys-color").val();
+            if (sysColor) {
+                $('.header').css('background-color', sysColor);
+            }
+        }
+
         var fullscreen = false;
         var myEditor;
         $(function () {
+
+            initHeaderColor();
 
             displayContent();
 
@@ -385,16 +394,19 @@
         <div class="header-right">
             <div class="settings-icon" id="settingsIcon"></div>
             <ul class="dropdown-menu" id="dropdownMenu">
-                <li><a class="dropdown-item" th:href="'/view/'+${system}+ '/' + ${activeId}+'.md'">阅读模式</a></li>
+                <li style="margin-bottom: 5px" ><a class="dropdown-item" th:href="'/view/'+${system}+ '/' + ${activeId}+'.md'">阅读模式</a></li>
+                <li><a class="dropdown-item" th:href="'/logout'">退出登录</a></li>
+
             </ul>
         </div>
+        <input type="text" id="sys-color" class="form-input" th:value="${session.sysColor}"  style="display: none;" >
     </div>
 
     <!-- 左侧导航栏 -->
     <div class="sidebar">
         <div class="btn-swap">
             <div class="add-parent-menu-btn" onclick="addParentMenu()">+ 添加父级菜单</div>
-            <div class="add-parent-menu-btn" onclick="editTree()">保存菜单</div>
+            <div class="add-parent-menu-btn" onclick="editTree()" >保存菜单</div>
         </div>
 
         <ul id="leftTree" class="ztree">
@@ -408,7 +420,7 @@
         <div class="save-btn">保存</div>
         <input type="hidden" id="menuId" th:value="${activeId}">
         <input type="hidden" id="system" th:value="${system}">
-        <textarea id="md" style="display: none" th:text="${content}"></textarea>
+        <textarea id="md" style="display: none" th:utext="${content}"></textarea>
 
         <div id="editor"></div>
 

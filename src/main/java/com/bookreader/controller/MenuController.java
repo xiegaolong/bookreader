@@ -36,20 +36,6 @@ public class MenuController {
     @Resource
     private SystemConfig systemConfig;
 
-    @GetMapping("/{system}")
-    public String list(@PathVariable String system,Model model, HttpServletRequest request){
-        systemConfig.initTitle();
-        Object username = request.getSession().getAttribute("username");
-        if (username == null){
-            request.getSession().setAttribute("url", "/menu/"+system);
-            return "login";
-        }
-        List<SysMenu> menuList = sysMenuService.getMenuList(system);
-
-        model.addAttribute("menuList", menuList);
-        model.addAttribute("system", system);
-        return "menu";
-    }
 
     @RequestMapping("/saveOrEdit")
     @ResponseBody
@@ -91,18 +77,5 @@ public class MenuController {
     }
 
 
-    @GetMapping("/delete/{system}/{menuId}.md")
-    public String delete(@PathVariable String system,@PathVariable String menuId,Model model, HttpServletRequest request){
-        systemConfig.initTitle();
-        Object username = request.getSession().getAttribute("username");
-        if (username == null){
-            request.getSession().setAttribute("url", "/menu/"+system);
-            return "login";
-        }
-        List<SysMenu> menuList = sysMenuService.getMenuList(system);
 
-        model.addAttribute("menuList", menuList);
-        model.addAttribute("system", system);
-        return "menu";
-    }
 }

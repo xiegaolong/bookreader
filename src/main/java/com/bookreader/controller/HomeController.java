@@ -34,8 +34,6 @@ public class HomeController {
     @GetMapping("/")
     public String index(Model model, HttpServletRequest request){
 
-        String jarDirectory = JarPathUtils.getJarDirectory();
-        System.out.println("index> "+jarDirectory);
 
         systemConfig.initTitle();
 
@@ -44,6 +42,16 @@ public class HomeController {
 
         return "home";
     }
+
+    @GetMapping("/logout")
+    public String logout(Model model, HttpServletRequest request){
+
+        request.getSession().invalidate();
+
+        return "redirect:/";
+    }
+
+
 
 
     @PostMapping("/login")

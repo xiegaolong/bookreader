@@ -45,9 +45,11 @@ public class SystemConfig {
             map.put("title","我的知识库");
             map.put("username","admin");
             map.put("password","admin123456");
+            map.put("sysColor","#31b0d5");
             log.info("title:{}",map.get("title"));
             log.info("username:{}",map.get("username"));
             log.info("password:{}",map.get("password"));
+            log.info("sysColor:{}",map.get("sysColor"));
             jsonObject.put("init",map);
             String jsonStr = FastjsonFormatter.formatJson(jsonObject.toString());
 
@@ -59,9 +61,11 @@ public class SystemConfig {
             String title = jsonObject.getJSONObject("init").getString("title");
             String username = jsonObject.getJSONObject("init").getString("username");
             String password = jsonObject.getJSONObject("init").getString("password");
+            String sysColor = jsonObject.getJSONObject("init").getString("sysColor");
             config.put("title",title);
             config.put("username",username);
             config.put("password",password);
+            config.put("sysColor",sysColor != null ? sysColor : "#31b0d5");
 
             JSONArray systemArray = jsonObject.getJSONArray("system");
             if (systemArray != null && !systemArray.isEmpty()){
@@ -80,5 +84,97 @@ public class SystemConfig {
 
     public void initTitle(){
         HttpContextUtils.getSession().setAttribute("systemName",config.get("title"));
+        initSysColor();
+    }
+
+    public void initSysColor(){
+        String s = config.get("sysColor");
+        System.out.println("color:"+s);
+        HttpContextUtils.getSession().setAttribute("sysColor",config.get("sysColor"));
+    }
+
+    /**
+     * 修改标题
+     */
+    public void updateTitle(String title) {
+        config.put("title", title);
+        saveConfig();
+        initTitle();
+    }
+
+    /**
+     * 修改密码
+     * @param oldPassword 旧密码
+     * @param newPassword 新密码
+     * @return 是否修改成功
+     */
+    public boolean updatePassword(String oldPassword, String newPassword) {
+        if (!config.get("password").equals(oldPassword)) {
+            return false;
+        }
+        config.put("password", newPassword);
+        saveConfig();
+        return true;
+    }
+
+    /**
+     * 修改系统配色
+     */
+    public void updateSysColor(String sysColor) {
+        config.put("sysColor", sysColor);
+        saveConfig();
+        initSysColor();
+    }
+
+    /**
+     * 添加知识库
+     */
+    public void addSystemItem(SystemItem item) {
+        systemItems.add(item);
+        saveConfig();
+    }
+
+    /**
+     * 更新知识库
+     */
+    public void updateSystemItem(int index, SystemItem item) {
+        if (index >= 0 && index < systemItems.size()) {
+            systemItems.set(index, item);
+            saveConfig();
+        }
+    }
+
+    /**
+     * 删除知识库
+     */
+    public void deleteSystemItem(int index) {
+        if (index >= 0 && index < systemItems.size()) {
+            systemItems.remove(index);
+            saveConfig();
+        }
+    }
+
+    /**
+     * 保存配置到文件
+     */
+    public void saveConfig() {
+        String configPath = getConfigPath();
+        JSONObject jsonObject = new JSONObject();
+
+        // 保存init配置
+        Map<String, String> initMap = new TreeMap<>();
+        initMap.put("title", config.get("title"));
+        initMap.put("username", config.get("username"));
+        initMap.put("password", config.get("password"));
+        initMap.put("sysColor", config.get("sysColor"));
+        jsonObject.put("init", initMap);
+
+        // 保存system配置
+        jsonObject.put("system", systemItems);
+
+        // 格式化并写入文件
+        String jsonStr = FastjsonFormatter.formatJson(jsonObject.toString());
+        FileUtil.writeUtf8String(jsonStr, configPath);
+        log.info("配置已保存到: {}", configPath);
     }
 }

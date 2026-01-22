@@ -68,7 +68,7 @@ public class ViewController {
         if (menuList != null && menuList.size() > 0 && StringUtils.isNotEmpty(id)) {
             for(SysMenu menu : menuList){
                 for(SysMenu sMenu: menu.getSubMenus()){
-                    if (sMenu.getMenuId().intValue() == Integer.parseInt(id)){
+                    if (StringUtils.isNotEmpty(id) && !id.equalsIgnoreCase("null") && sMenu.getMenuId().intValue() == Integer.parseInt(id)){
                         menu.setActive(true);
                         sMenu.setActive(true);
                         title = sMenu.getMenuName();

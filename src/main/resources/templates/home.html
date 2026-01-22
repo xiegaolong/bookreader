@@ -14,33 +14,93 @@
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
     body {
-      background-color: #f4f6f9;
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
       height: 100vh;
       display: flex;
       flex-direction: column;
       overflow: hidden; /* 防止出现滚动条 */
+      position: relative;
+    }
+
+    /* 装饰性几何元素 */
+    .geo-shape {
+      position: fixed;
+      opacity: 0.06;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .geo-1 {
+      top: -100px;
+      right: -100px;
+      width: 400px;
+      height: 400px;
+      background: #31b0d5;
+      border-radius: 50% 0 50% 50%;
+    }
+
+    .geo-2 {
+      bottom: -50px;
+      left: -50px;
+      width: 300px;
+      height: 300px;
+      background: #31b0d5;
+      border-radius: 50%;
+    }
+
+    .geo-3 {
+      top: 30%;
+      right: 10%;
+      width: 150px;
+      height: 150px;
+      border: 3px solid #31b0d5;
+      border-radius: 50%;
+    }
+
+    .geo-4 {
+      bottom: 25%;
+      left: 15%;
+      width: 100px;
+      height: 100px;
+      background: #31b0d5;
+      transform: rotate(45deg);
     }
     /* 顶部导航栏 */
     header {
-      background-color: #2c3e50;
+      position: relative;
+      background-color: #31b0d5;
       color: #ecf0f1;
       padding: 1rem 2rem;
       display: flex;
-      justify-content: center; /* 标题居中 */
+      justify-content: space-between;
       align-items: center;
       box-shadow: 0 2px 4px rgba(0,0,0,0.1);
       z-index: 100;
+      transition: background-color 0.3s ease;
     }
     .header-title {
       font-size: 1.5rem;
       font-weight: 600;
     }
+    .header-link {
+      color: rgba(255,255,255,0.9);
+      text-decoration: none;
+      font-size: 1.2rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+    }
+    .header-link:hover {
+      color: white;
+      background: rgba(255,255,255,0.15);
+    }
     /* 主容器 */
     main {
+      position: relative;
+      z-index: 1;
       flex: 1;
       padding: 2rem;
       overflow-y: auto;
-      position: relative;
       display: flex;
       justify-content: center; /* 内容居中 */
     }
@@ -93,11 +153,22 @@
   </style>
 </head>
 <body>
+<!-- 装饰性几何元素 -->
+<div class="geo-shape geo-1"></div>
+<div class="geo-shape geo-2"></div>
+<div class="geo-shape geo-3"></div>
+<div class="geo-shape geo-4"></div>
+
 <!-- 顶部导航 -->
 <header>
+  <a href="/setting" class="header-link" title="系统设置">
+    <i class="fas fa-cog"></i>
+  </a>
   <div class="header-title">
     <i class="fas fa-th-large"></i> <span th:text="${session.systemName}"></span>
   </div>
+  <div style="width: 36px;"></div>
+  <input type="text" id="sys-color" class="form-input" th:value="${session.sysColor}"  style="display: none;" >
 </header>
 
 <!-- 主内容区 -->
@@ -113,5 +184,14 @@
 
 <!-- 引入 jQuery -->
 <script src="/js/jquery.min.js"></script>
+<script>
+// 获取系统配色并应用
+$(document).ready(function() {
+  const sysColor = $("#sys-color").val();
+  if (sysColor) {
+    $('header').css('background-color', sysColor);
+  }
+});
+</script>
 </body>
 </html>

@@ -294,3 +294,52 @@ code {
     top: 70px;
     overflow-y: auto;
 }
+
+/* 几何装饰元素 */
+.geo-shape {
+    position: absolute;
+    opacity: 0.06;
+    pointer-events: none;
+}
+
+.geo-1 {
+    top: 100px;
+    right: 100px;
+    width: 400px;
+    height: 400px;
+    background: #31b0d5;
+    border-radius: 50% 0 50% 50%;
+}
+
+.geo-2 {
+    bottom: -50px;
+    left: 50px;
+    width: 300px;
+    height: 300px;
+    background: #31b0d5;
+    border-radius: 50%;
+}
+
+.geo-3 {
+    top: 30%;
+    right: 10%;
+    width: 150px;
+    height: 150px;
+    border: 3px solid #31b0d5;
+    border-radius: 50%;
+}
+
+.geo-4 {
+    bottom: 25%;
+    left: 15%;
+    width: 100px;
+    height: 100px;
+    background: #31b0d5;
+    transform: rotate(45deg);
+}
+
+.share-main-content{
+    width:1000px;
+    margin:0 auto;
+    height:auto;
+}

@@ -12,6 +12,8 @@ import java.io.Serializable;
 @Data
 public class SystemItem implements Serializable {
 
+    private int index;
+
     private String name;
 
     private String icon;
