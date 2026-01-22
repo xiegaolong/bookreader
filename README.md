@@ -6,8 +6,9 @@ BookReader,在线编辑和阅读.只需电脑安装了JDK，无需连接数据�
 
 参数介绍：
 ~~~ script
-初始账号密码为：admin/gege,在system.config 修改
-页面标题为：哥哥的知识库，在system.config 修改
+初始账号密码为：admin/admin123456
+
+进入首页
 
 修改完成之后重启：
 linux 用户：
@@ -26,20 +27,21 @@ taskkill /pid 进程号 /F
 然后双击 startup_background.bat
 
 
-系统使用，解压 bookreader.zip 到根目录，windows用户解压到C:\\ 或 D:\\等
+系统使用，解压 bookreader.zip 到某个文件夹目录，如：windows用户解压到C:\\ 或 D:\\等
 linux用户解压到/目录
 最终目录结构如下
 D:
-  bookreader.jar
-  startup.bat  # windows启动脚本，前台启动，关闭窗口系统停止
-  startup_background.bat    #windows 后台启动脚本，不会出现窗口
-  startup.sh    #linux启动脚本
-  system.config   #配置文件，
+-  bookreader.jar
+-  startup.bat  # windows启动脚本，前台启动，关闭窗口系统停止
+-  startup_background.bat    #windows 后台启动脚本，不会出现窗口
+-  startup.sh    #linux启动脚本
+-  system.config   #配置文件,开始没有，系统启动之后自动生成
+-  data    #存储知识库数据，自动创建
+---  resource: 上传图片存放目录
+---  test   #知识库path,在设置页面维护
+------  md   #存储markdown文件的目录，自动生成
+------  menu.json   #自动生成
 
-
-- md: 存储markdown文件的目录
-- menu: 保存菜单menu.json 的目录
-- resource: 上传图片存放目录
 
 ~~~
 

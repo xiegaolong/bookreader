@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>系统设置</title>
+  <link rel="stylesheet" href="/font-awesome/css/all.min.css">
+  <style>
+    :root {
+      --primary: #0a2540;
+      --primary-light: #1a3a5c;
+      --accent: #00d4aa;
+      --accent-hover: #00b894;
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #2d3748;
+      --text-light: #718096;
+      --border: #e2e8f0;
+      --danger: #e53e3e;
+      --danger-hover: #c53030;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: #31b0d5;
+      color: white;
+      padding: 0 1.5rem;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .header-title i {
+      color: var(--accent);
+    }
+
+    .header-link {
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      font-size: 0.875rem;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .header-link:hover {
+      color: white;
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* Main */
+    main {
+      flex: 1;
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    /* Settings Section */
+    .settings-section {
+      background: var(--card);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .section-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-title i {
+      color: var(--primary-light);
+    }
+
+    .section-body {
+      padding: 1.25rem 1.5rem;
+    }
+
+    /* Horizontal Form Row */
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-field {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .form-label {
+      min-width: 80px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .form-input {
+      flex: 1;
+      padding: 0.6rem 0.875rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.875rem;
+      background: white;
+      transition: all 0.15s ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,212,170,0.1);
+    }
+
+    .form-input::placeholder {
+      color: #a0aec0;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-sm {
+      padding: 0.375rem 0.75rem;
+      font-size: 0.8125rem;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+
+    /* Knowledge Grid */
+    .knowledge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .knowledge-card {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .knowledge-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .knowledge-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .knowledge-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .knowledge-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .knowledge-path {
+      font-size: 0.75rem;
+      color: var(--text-light);
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+
+    .knowledge-actions {
+      display: flex;
+      gap: 0.375rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-light);
+    }
+
+    .empty-state i {
+      font-size: 2.5rem;
+      margin-bottom: 0.75rem;
+      opacity: 0.3;
+    }
+
+    .empty-state p {
+      font-size: 0.875rem;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,37,64,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--card);
+      border-radius: 12px;
+      width: 90%;
+      max-width: 720px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      animation: modalSlide 0.2s ease;
+    }
+
+    @keyframes modalSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: var(--bg);
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-light);
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .modal-close:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+    }
+
+    .modal-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+
+    /* Modal Form Layout */
+    .modal-form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal-form-group {
+      margin-bottom: 1rem;
+    }
+
+    .modal-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Color & Icon Selection - Side by Side */
+    .style-selector {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 1.5rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Color Palette */
+    .color-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .color-option {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .color-option:hover {
+      transform: scale(1.1);
+    }
+
+    .color-option.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px white, 0 0 0 4px var(--primary);
+    }
+
+    /* Icon Grid */
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.5rem;
+    }
+
+    .icon-option {
+      width: 100%;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1.25rem;
+      color: var(--text-light);
+      background: var(--bg);
+      transition: all 0.15s ease;
+    }
+
+    .icon-option:hover {
+      border-color: var(--accent);
+      background: rgba(0,212,170,0.05);
+    }
+
+    .icon-option.selected {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--primary);
+    }
+
+    /* Section Title in Modal */
+    .style-section {
+      margin-bottom: 0.75rem;
+    }
+
+    .style-section-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+
+    /* System Color Palette */
+    .system-color-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .system-color-option {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 2px solid var(--border);
+      transition: all 0.15s ease;
+      display: block;
+      align-items: center;
+      justify-content: center;
+      margin-right:5px;
+      float: left;
+    }
+
+    .system-color-option:hover {
+      transform: scale(1.1);
+      border-color: var(--accent);
+    }
+
+    .system-color-option.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px white, 0 0 0 4px var(--primary);
+    }
+  </style>
+</head>
+<body>
+<header>
+  <a href="/" class="header-link">
+    <i class="fas fa-arrow-left"></i> 返回首页
+  </a>
+</header>
+
+<main>
+  <div class="container">
+    <!-- System Settings - Combined -->
+    <div class="settings-section">
+      <div class="section-header">
+        <div class="section-title">
+          <i class="fas fa-sliders-h"></i>
+          系统配置
+        </div>
+      </div>
+      <div class="section-body">
+        <form id="system-form">
+          <div class="form-row">
+            <div class="form-field">
+              <label class="form-label">系统标题</label>
+              <input type="text" id="system-title" class="form-input" th:value="${title}" placeholder="输入系统标题">
+            </div>
+            <div class="form-field">
+              <label class="form-label">账号</label>
+              <input disabled type="text" id="username" class="form-input" th:value="${username}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label class="form-label">当前密码</label>
+              <input type="password" id="current-password" class="form-input" placeholder="输入当前密码">
+            </div>
+            <div class="form-field">
+              <label class="form-label">新密码</label>
+              <input type="password" id="new-password" class="form-input" placeholder="输入新密码">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label class="form-label">系统配色</label>
+              <input type="text" id="sys-color" class="form-input" th:value="${session.sysColor}"  maxlength="7" style="display: none">
+              <div style="display: block; align-items: center; gap: 0.5rem; flex: 1;" id="system-color-palette">
+
+              </div>
+            </div>
+            <div class="form-field" style="justify-content: flex-end; gap: 0.75rem;">
+              <button type="button" id="save-title-btn" class="btn btn-primary">
+                <i class="fas fa-save"></i> 保存标题
+              </button>
+              <button type="button" id="save-password-btn" class="btn btn-primary">
+                <i class="fas fa-key"></i> 更新密码
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Knowledge Bases -->
+    <div class="settings-section">
+      <div class="section-header">
+        <div class="section-title">
+          <i class="fas fa-layer-group"></i>
+          知识库管理
+        </div>
+        <button id="add-knowledge-btn" class="btn btn-primary btn-sm">
+          <i class="fas fa-plus"></i> 新增
+        </button>
+      </div>
+      <div class="section-body">
+        <div id="knowledge-list" class="knowledge-grid">
+          <th:block th:each="item, stat : ${systems}">
+            <div class="knowledge-card" th:data-index="${stat.index}">
+              <div class="knowledge-icon" th:style="'background-color: ' + ${item.color} + ';'">
+                <i th:class="'fas ' + ${item.icon}"></i>
+              </div>
+              <div class="knowledge-info">
+                <div class="knowledge-name" th:text="${item.name}"></div>
+                <div class="knowledge-path" th:text="${item.path}"></div>
+              </div>
+              <div class="knowledge-actions">
+                <button class="btn btn-sm edit-btn" th:data-index="${stat.index}" th:data-path="${item.path}">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn btn-danger btn-sm delete-btn" th:data-path="${item.path}">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </div>
+          </th:block>
+          <div th:if="${systems == null or #lists.isEmpty(systems)}" class="empty-state" style="grid-column: 1 / -1;">
+            <i class="fas fa-inbox"></i>
+            <p>暂无知识库，点击上方"新增"按钮添加</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Knowledge Modal -->
+<div id="knowledge-modal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modal-title">新增知识库</h3>
+      <button class="modal-close" id="modal-close">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <form id="knowledge-form">
+      <input type="hidden" id="edit-index" value="-1">
+      <input type="hidden" id="knowledge-color" value="#00d4aa">
+      <input type="hidden" id="knowledge-icon" value="fa-book">
+      <div class="modal-body">
+        <!-- Name & Path Row -->
+        <div class="modal-form-row">
+          <div class="modal-form-group">
+            <label class="modal-label">名称</label>
+            <input type="text" id="knowledge-name" class="form-input" placeholder="知识库名称" required>
+          </div>
+          <div class="modal-form-group">
+            <label class="modal-label">路径</label>
+            <input type="text" id="knowledge-path" class="form-input" placeholder="知识库路径" required>
+          </div>
+        </div>
+
+        <!-- Style Section - Side by Side -->
+        <div class="style-selector">
+          <!-- Color Selection -->
+          <div class="style-section">
+            <div class="style-section-title">选择颜色</div>
+            <div class="color-palette" id="color-palette">
+              <!-- Colors will be rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Icon Selection -->
+          <div class="style-section">
+            <div class="style-section-title">选择图标</div>
+            <div class="icon-grid" id="icon-grid">
+              <!-- Icons will be rendered by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="modal-cancel">取消</button>
+        <button type="submit" class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/js/jquery.min.js"></script>
+<script>
+// Color palette options
+const colorOptions = [
+  '#e74c3c', '#e67e22', '#f39c12', '#27ae60', '#00d4aa',
+  '#3498db', '#2980b9', '#8e44ad', '#9b59b6', '#34495e',
+  '#16a085', '#2ecc71', '#1abc9c', '#e91e63', '#00bcd4',
+  '#009688', '#ff5722', '#795548', '#607d8b', '#0a2540'
+];
+
+// System color options (for header background)
+const systemColorOptions = [
+  '#31b0d5', '#2c3e50'
+];
+
+// Icon options (20 icons)
+const iconOptions = [
+  { name: 'fa-book', label: '书籍' },
+  { name: 'fa-folder', label: '文件夹' },
+  { name: 'fa-folder-open', label: '打开文件夹' },
+  { name: 'fa-file-alt', label: '文档' },
+  { name: 'fa-file-code', label: '代码文件' },
+  { name: 'fa-archive', label: '归档' },
+  { name: 'fa-bookmark', label: '书签' },
+  { name: 'fa-graduation-cap', label: '学习' },
+  { name: 'fa-lightbulb', label: '灵感' },
+  { name: 'fa-globe', label: '世界' },
+  { name: 'fa-cloud', label: '云端' },
+  { name: 'fa-server', label: '服务器' },
+  { name: 'fa-database', label: '数据库' },
+  { name: 'fa-cogs', label: '设置' },
+  { name: 'fa-tools', label: '工具' },
+  { name: 'fa-briefcase', label: '工作' },
+  { name: 'fa-laptop', label: '电脑' },
+  { name: 'fa-mobile-alt', label: '手机' },
+  { name: 'fa-camera', label: '相机' },
+  { name: 'fa-music', label: '音乐' }
+];
+
+// State
+let knowledgeBases = [];
+
+// RGB to Hex helper function
+function rgbToHex(rgb) {
+  if (rgb.startsWith('#')) return rgb;
+  const result = rgb.match(/\d+/g);
+  if (!result || result.length < 3) return '#00d4aa';
+  const r = parseInt(result[0]).toString(16).padStart(2, '0');
+  const g = parseInt(result[1]).toString(16).padStart(2, '0');
+  const b = parseInt(result[2]).toString(16).padStart(2, '0');
+  return `#${r}${g}${b}`;
+}
+
+// Find closest color from palette
+function findClosestColor(rgb) {
+  const hex = rgbToHex(rgb);
+  // First try exact match
+  if (colorOptions.includes(hex)) return hex;
+
+  // If no exact match, find closest by Euclidean distance in RGB space
+  const rgbValues = rgb.match(/\d+/g);
+  if (!rgbValues || rgbValues.length < 3) return '#00d4aa';
+  const r1 = parseInt(rgbValues[0]);
+  const g1 = parseInt(rgbValues[1]);
+  const b1 = parseInt(rgbValues[2]);
+
+  let closest = '#00d4aa';
+  let minDistance = Infinity;
+
+  colorOptions.forEach(color => {
+    const r2 = parseInt(color.substr(1, 2), 16);
+    const g2 = parseInt(color.substr(3, 2), 16);
+    const b2 = parseInt(color.substr(5, 2), 16);
+    const distance = Math.sqrt(
+      Math.pow(r1 - r2, 2) + Math.pow(g1 - g2, 2) + Math.pow(b1 - b2, 2)
+    );
+    if (distance < minDistance) {
+      minDistance = distance;
+      closest = color;
+    }
+  });
+
+  return closest;
+}
+
+// Load knowledge bases from backend
+function loadKnowledgeBases() {
+  $.get('/setting/data', function(res) {
+    if (res.code === 0) {
+      knowledgeBases = res.systems || [];
+      renderKnowledgeList();
+    }
+  });
+}
+
+
+// Initialize color palette
+function initColorPalette() {
+  const palette = $('#color-palette');
+  palette.empty();
+  colorOptions.forEach(color => {
+    const option = $('<div class="color-option"></div>');
+    option.css('background-color', color);
+    option.attr('data-color', color);
+    option.attr('title', color);
+    if (color === $('#knowledge-color').val()) {
+      option.addClass('selected');
+    }
+    option.on('click', function() {
+      $('.color-option').removeClass('selected');
+      $(this).addClass('selected');
+      $('#knowledge-color').val(color);
+    });
+    palette.append(option);
+  });
+}
+
+// Initialize system color palette
+function initSystemColorPalette() {
+  const dbColor = $('#sys-color').val()
+  $('header').css('background-color', dbColor);
+  const palette = $('#system-color-palette');
+  palette.empty();
+  systemColorOptions.forEach(color => {
+    const option = $('<div class="system-color-option"></div>');
+    option.css('background-color', color);
+    option.attr('data-color', color);
+    if (color === $('#sys-color').val()) {
+      option.addClass('selected');
+    }
+    option.on('click', function() {
+      $('.system-color-option').removeClass('selected');
+      $(this).addClass('selected');
+      $('#sys-color').val(color);
+
+      // Auto-save system color when a color is selected
+      const sysColor = $('#sys-color').val().trim();
+      if (!sysColor) {
+        alert('系统配色不能为空');
+        return;
+      }
+
+      $.post('/setting/updateSysColor', {sysColor: sysColor}, function (res) {
+        if (res.code === 0) {
+          $('header').css('background-color', sysColor);
+        } else {
+          alert(res.msg || '系统配色修改失败');
+        }
+      });
+    });
+    palette.append(option);
+  });
+}
+
+// Initialize icon grid
+function initIconGrid() {
+  const grid = $('#icon-grid');
+  grid.empty();
+  iconOptions.forEach(icon => {
+    const option = $('<div class="icon-option"></div>');
+    option.html(`<i class="fas ${icon.name}"></i>`);
+    option.attr('data-icon', icon.name);
+    option.attr('title', icon.label);
+    if (icon.name === $('#knowledge-icon').val()) {
+      option.addClass('selected');
+    }
+    option.on('click', function() {
+      $('.icon-option').removeClass('selected');
+      $(this).addClass('selected');
+      $('#knowledge-icon').val(icon.name);
+    });
+    grid.append(option);
+  });
+}
+
+// Render knowledge list
+function renderKnowledgeList() {
+  const list = $('#knowledge-list');
+  list.empty();
+  if (knowledgeBases.length === 0) {
+    list.html(`
+      <div class="empty-state" style="grid-column: 1 / -1;">
+        <i class="fas fa-inbox"></i>
+        <p>暂无知识库，点击上方"新增"按钮添加</p>
+      </div>
+    `);
+    return;
+  }
+  knowledgeBases.forEach((item, index) => {
+    const card = $(`
+      <div class="knowledge-card" data-index="${index}">
+        <div class="knowledge-icon" style="background-color: ${item.color};">
+          <i class="fas ${item.icon}"></i>
+        </div>
+        <div class="knowledge-info">
+          <div class="knowledge-name">${item.name}</div>
+          <div class="knowledge-path">${item.path}</div>
+        </div>
+        <div class="knowledge-actions">
+          <button class="btn btn-sm edit-btn" data-index="${index}" data-path="${item.path}">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn btn-danger btn-sm delete-btn" data-index="${index}" data-path="${item.path}">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    `);
+    list.append(card);
+  });
+}
+
+// Open modal
+function openModal(isEdit = false, index = -1, path = null) {
+  $('#knowledge-modal').addClass('show');
+  if (isEdit && index >= 0) {
+    // 从knowledgeBases数组中读取数据（更可靠）
+    const item = knowledgeBases[index];
+    if (item) {
+      $('#modal-title').text('编辑知识库');
+      $('#edit-index').val(index);
+      $('#edit-index').attr('data-old-path', item.path);
+      $('#knowledge-name').val(item.name);
+      $('#knowledge-path').val(item.path);
+      // 将颜色转换为十六进制以便匹配调色板
+      const colorHex = item.color.startsWith('#') ? item.color : rgbToHex(item.color);
+      $('#knowledge-color').val(colorHex);
+      $('#knowledge-icon').val(item.icon);
+    } else {
+      // 如果数组中没有数据，尝试从DOM读取
+      const card = $(`.knowledge-card[data-index="${index}"]`);
+      const name = card.find('.knowledge-name').text();
+      const cardPath = card.find('.knowledge-path').text();
+      const iconClass = card.find('.knowledge-icon i').attr('class');
+      const icon = iconClass ? iconClass.replace('fas ', '') : 'fa-book';
+      const colorRgb = card.find('.knowledge-icon').css('background-color');
+      const colorHex = findClosestColor(colorRgb);
+
+      $('#modal-title').text('编辑知识库');
+      $('#edit-index').val(index);
+      $('#edit-index').attr('data-old-path', path || cardPath);
+      $('#knowledge-name').val(name);
+      $('#knowledge-path').val(cardPath);
+      $('#knowledge-color').val(colorHex);
+      $('#knowledge-icon').val(icon);
+    }
+  } else {
+    $('#modal-title').text('新增知识库');
+    $('#edit-index').val(-1);
+    $('#edit-index').attr('data-old-path', '');
+    $('#knowledge-name').val('');
+    $('#knowledge-path').val('');
+    $('#knowledge-color').val('#00d4aa');
+    $('#knowledge-icon').val('fa-book');
+  }
+  initColorPalette();
+  initIconGrid();
+}
+
+// Close modal
+function closeModal() {
+  $('#knowledge-modal').removeClass('show');
+}
+
+
+// Initialize
+$(document).ready(function() {
+  loadKnowledgeBases();
+  initSystemColorPalette();
+
+  // Save title button
+  $('#save-title-btn').on('click', function () {
+    const title = $('#system-title').val().trim();
+    if (!title) {
+      alert('标题不能为空');
+      return;
+    }
+    $.post('/setting/updateTitle', {title: title}, function (res) {
+      if (res.code === 0) {
+        alert('标题修改成功');
+      } else {
+        alert(res.msg || '标题修改失败');
+      }
+    });
+  });
+
+  // Save password button
+  $('#save-password-btn').on('click', function () {
+    const currentPassword = $('#current-password').val();
+    const newPassword = $('#new-password').val();
+
+    if (!currentPassword || !newPassword) {
+      alert('请填写所有密码字段');
+      return;
+    }
+
+    $.post('/setting/updatePassword', {oldPassword: currentPassword, newPassword: newPassword}, function (res) {
+      if (res.code === 0) {
+        alert(res.msg || '密码修改成功');
+        $('#current-password').val('');
+        $('#new-password').val('');
+      } else {
+        alert(res.msg || '密码修改失败');
+      }
+    });
+  });
+
+  // Add knowledge button
+  $('#add-knowledge-btn').on('click', function () {
+    openModal(false);
+  });
+
+  // Modal close
+  $('#modal-close').on('click', closeModal);
+  $('#modal-cancel').on('click', closeModal);
+
+  // Click outside modal to close
+  $('#knowledge-modal').on('click', function (e) {
+    if ($(e.target).hasClass('modal')) {
+      closeModal();
+    }
+  });
+
+  // Knowledge form submit
+  $('#knowledge-form').on('submit', function (e) {
+    e.preventDefault();
+    const index = parseInt($('#edit-index').val());
+    const systemItem = {
+      index: index,
+      name: $('#knowledge-name').val().trim(),
+      path: $('#knowledge-path').val().trim(),
+      color: $('#knowledge-color').val(),
+      icon: $('#knowledge-icon').val()
+    };
+
+    if (!systemItem.name) {
+      alert('知识库名称不能为空');
+      return;
+    }
+    if (!systemItem.path) {
+      alert('知识库路径不能为空');
+      return;
+    }
+    if (!systemItem.icon) {
+      alert('请选择图标');
+      return;
+    }
+    if (!systemItem.color) {
+      alert('请选择颜色');
+      return;
+    }
+
+    const url = index >= 0 ? '/setting/updateSystem' : '/setting/addSystem';
+
+    $.ajax({
+      url: url,
+      type: 'POST',
+      contentType: 'application/json',
+      data: JSON.stringify(systemItem),
+      success: function (res) {
+        if (res.code === 0) {
+          alert(res.msg || '保存成功');
+          // 重新加载数据以获取最新列表
+          loadKnowledgeBases();
+          closeModal();
+        } else {
+          alert(res.msg || '保存失败');
+        }
+      },
+      error: function () {
+        alert('请求失败，请重试');
+      }
+    });
+  });
+
+  // Edit button
+  $(document).on('click', '.edit-btn', function () {
+    const index = parseInt($(this).attr('data-index'));
+    const path = $(this).attr('data-path');
+    openModal(true, index, path);
+  });
+
+  // Delete button
+  $(document).on('click', '.delete-btn', function () {
+    const path = $(this).attr('data-path');
+    if (confirm('删除后，该知识库下的文档会全部删除，是否确定提交？')) {
+      $.post('/setting/deleteSystem', {path: path}, function (res) {
+        if (res.code === 0) {
+          alert(res.msg || '删除成功');
+          // 重新加载数据以获取最新列表
+          loadKnowledgeBases();
+        } else {
+          alert(res.msg || '删除失败');
+        }
+      });
+    }
+  });
+
+})
+</script>
+</body>
+</html>
