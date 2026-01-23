@@ -28,9 +28,9 @@
         var testEditor;
 
         function initHeaderColor(){
-            const sysColor = $("#sys-color").val();
-            if (sysColor) {
-                $('header').css('background-color', sysColor);
+            const theme = $("#sys-color").val();
+            if (theme) {
+                $('header').css('background-color', theme);
             }
         }
 
@@ -97,7 +97,7 @@
     <!-- 头部悬浮栏 -->
    <!-- <div class="header">
         <div class="header-title" th:text="${session.systemName}" onclick="window.location.href='/'"></div>
-        <input type="text" id="sys-color" class="form-input" th:value="${session.sysColor}"  style="display: none;" >
+        <input type="text" id="sys-color" class="form-input" th:value="${session.theme}"  style="display: none;" >
     </div>-->
     <!-- 装饰性几何元素 -->
     <div class="geo-shape geo-1"></div>

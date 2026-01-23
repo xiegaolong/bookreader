@@ -80,7 +80,7 @@ public class SettingController {
 
         Map<String, Object> data = new HashMap<>();
         data.put("title", systemConfig.getConfig().get("title"));
-        data.put("sysColor", systemConfig.getConfig().get("sysColor"));
+        data.put("theme", systemConfig.getConfig().get("theme"));
         data.put("systems", systemConfig.getSystemItems());
 
         return R.ok(data);
@@ -107,23 +107,17 @@ public class SettingController {
     /**
      * 修改系统配色
      */
-    @PostMapping("/updateSysColor")
+    @PostMapping("/updatetheme")
     @ResponseBody
-    public R updateSysColor(@RequestParam String sysColor,HttpServletRequest request) {
+    public R updatetheme(@RequestParam String theme,HttpServletRequest request) {
         Object loginName = request.getSession().getAttribute("username");
         if (loginName == null){
             request.getSession().setAttribute("url", "/setting");
             return R.error("请先登录");
         }
-        if (sysColor == null || sysColor.trim().isEmpty()) {
-            return R.error("系统配色不能为空");
-        }
-        // 验证十六进制颜色格式
-        if (!sysColor.matches("^#[0-9a-fA-F]{6}$")) {
-            return R.error("颜色格式不正确，请使用十六进制格式，如 #31b0d5");
-        }
-        systemConfig.updateSysColor(sysColor.trim());
-        return R.ok("系统配色修改成功");
+
+        systemConfig.updatetheme(theme.trim());
+        return R.ok("系统主题修改成功");
     }
 
     /**

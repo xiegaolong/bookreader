@@ -10,8 +10,6 @@ import org.springframework.stereotype.Component;
 import java.io.File;
 import java.util.*;
 
-import static cn.hutool.http.ContentType.JSON;
-
 /**
  * @author gaolong.xie
  * @date 2026/1/9
@@ -45,11 +43,11 @@ public class SystemConfig {
             map.put("title","我的知识库");
             map.put("username","admin");
             map.put("password","admin123456");
-            map.put("sysColor","#31b0d5");
+            map.put("theme","light");
             log.info("title:{}",map.get("title"));
             log.info("username:{}",map.get("username"));
             log.info("password:{}",map.get("password"));
-            log.info("sysColor:{}",map.get("sysColor"));
+            log.info("theme:{}",map.get("theme"));
             jsonObject.put("init",map);
             String jsonStr = FastjsonFormatter.formatJson(jsonObject.toString());
 
@@ -61,11 +59,11 @@ public class SystemConfig {
             String title = jsonObject.getJSONObject("init").getString("title");
             String username = jsonObject.getJSONObject("init").getString("username");
             String password = jsonObject.getJSONObject("init").getString("password");
-            String sysColor = jsonObject.getJSONObject("init").getString("sysColor");
+            String theme = jsonObject.getJSONObject("init").getString("theme");
             config.put("title",title);
             config.put("username",username);
             config.put("password",password);
-            config.put("sysColor",sysColor != null ? sysColor : "#31b0d5");
+            config.put("theme",theme != null ? theme : "light");
 
             JSONArray systemArray = jsonObject.getJSONArray("system");
             if (systemArray != null && !systemArray.isEmpty()){
@@ -84,13 +82,11 @@ public class SystemConfig {
 
     public void initTitle(){
         HttpContextUtils.getSession().setAttribute("systemName",config.get("title"));
-        initSysColor();
+        initTheme();
     }
 
-    public void initSysColor(){
-        String s = config.get("sysColor");
-        System.out.println("color:"+s);
-        HttpContextUtils.getSession().setAttribute("sysColor",config.get("sysColor"));
+    public void initTheme(){
+        HttpContextUtils.getSession().setAttribute("theme",config.get("theme"));
     }
 
     /**
@@ -120,10 +116,10 @@ public class SystemConfig {
     /**
      * 修改系统配色
      */
-    public void updateSysColor(String sysColor) {
-        config.put("sysColor", sysColor);
+    public void updatetheme(String theme) {
+        config.put("theme", theme);
         saveConfig();
-        initSysColor();
+        initTheme();
     }
 
     /**
@@ -166,7 +162,7 @@ public class SystemConfig {
         initMap.put("title", config.get("title"));
         initMap.put("username", config.get("username"));
         initMap.put("password", config.get("password"));
-        initMap.put("sysColor", config.get("sysColor"));
+        initMap.put("theme", config.get("theme"));
         jsonObject.put("init", initMap);
 
         // 保存system配置

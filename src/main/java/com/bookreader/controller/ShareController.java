@@ -34,7 +34,6 @@ public class ShareController {
     @GetMapping("/getShareUrl")
     public String getShareUrl(String system, String id,Model model, HttpServletRequest request){
         String key = CacheUtils.generateKey();
-        System.out.println(key);
         CacheUtils.put(key,new ShareDto(system,id));
         // 构建完整URL
         String scheme = request.getScheme(); // http
