@@ -37,7 +37,6 @@ public class HomeController {
 
         systemConfig.initTitle();
 
-        System.out.println("sessionColor:"+request.getSession().getAttribute("theme"));
 
         List<SystemItem> systems = systemConfig.getSystemItems();
         model.addAttribute("systems", systems);

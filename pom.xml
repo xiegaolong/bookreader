@@ -176,25 +176,13 @@
 
     <repositories>
         <repository>
-            <id>maven-public</id>
-            <name>maven-public</name>
-            <url>http://10.0.124.23:8081/repository/maven-public/</url>
-            <layout>default</layout>
-            <releases>
-                <enabled>true</enabled>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
-        </repository>
-        <!--<repository>
             <id>public</id>
             <name>aliyun nexus</name>
             <url>https://maven.aliyun.com/repository/public/</url>
             <releases>
                 <enabled>true</enabled>
             </releases>
-        </repository>-->
+        </repository>
         <repository>
             <id>central</id>
             <url>https://repo1.maven.org/maven2/</url>
@@ -207,7 +195,6 @@
             <releases><enabled>true</enabled></releases>
             <snapshots><enabled>false</enabled></snapshots>
         </pluginRepository>
-        <!-- 可选：加上阿里云镜像加速 -->
         <pluginRepository>
             <id>aliyun</id>
             <name>Aliyun Maven</name>
