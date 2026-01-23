@@ -52,7 +52,6 @@ public class SystemConfig {
             String jsonStr = FastjsonFormatter.formatJson(jsonObject.toString());
 
             FileUtil.writeUtf8String(jsonStr,configPath);
-            log.info("=====如需修改标题，账号和密码，请在{}文件中修改",configPath);
         }
             String content = FileUtil.readUtf8String(configPath);
             JSONObject jsonObject = JSONObject.parseObject(content);

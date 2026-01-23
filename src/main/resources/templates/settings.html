@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/font-awesome/css/all.min.css">
   <link rel="stylesheet" href="/css/settings.css">
   <link rel="stylesheet" th:href="@{/css/theme.{theme}.css(theme=${session.theme})}">
+  <link rel="stylesheet" href="/css/copyright.css">
 </head>
 <body>
 <header>
@@ -161,6 +162,7 @@
       </div>
     </form>
   </div>
+
 </div>
 
 <script src="/js/jquery.min.js"></script>
@@ -568,5 +570,10 @@ $(document).ready(function() {
 
 })
 </script>
+<!-- 底部装饰 -->
+<div class="login-footer">
+  <div class="footer-line"></div>
+  <div class="footer-copyright">BookReader，作者:Monk(864498049@qq.com)</div>
+</div>
 </body>
 </html>
